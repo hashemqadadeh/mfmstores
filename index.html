@@ -1,0 +1,1782 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MFMSTORES | مواد البناء</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@300;400;600;700&family=Tajawal:wght@300;400;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    :root{--bg:#0f0f0e;--surface:#1a1917;--card:#222220;--border:#333330;--accent:#e8a020;--accent2:#c45b1a;--text:#f0ede8;--muted:#888880;--red:#e05050;--green:#3a9a4a;--store:#2a6496;--service:#5a3e8a;}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{background:var(--bg);color:var(--text);font-family:'Barlow','Tajawal',sans-serif;min-height:100vh;overflow-x:hidden}
+    body.rtl{direction:rtl;font-family:'Tajawal','Barlow',sans-serif}
+    body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");pointer-events:none;z-index:9999;opacity:.4}
+
+    /* HEADER */
+    header{position:sticky;top:0;z-index:100;background:rgba(15,15,14,.93);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:64px}
+    .logo{font-family:'Bebas Neue',sans-serif;font-size:1.9rem;letter-spacing:2px;color:var(--accent);text-decoration:none}
+    body.rtl .logo{font-family:'Tajawal',sans-serif;font-weight:800;font-size:1.5rem;letter-spacing:0}
+    .logo span{color:var(--text)}
+    .header-right{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+    .lang-toggle{background:var(--surface);border:1px solid var(--border);color:var(--text);padding:.4rem 1rem;border-radius:4px;cursor:pointer;font-size:.82rem;font-weight:600;letter-spacing:1px;transition:background .2s,border-color .2s}
+    .lang-toggle:hover{background:var(--border);border-color:var(--accent)}
+    .cart-btn{background:var(--accent);color:#000;border:none;padding:.45rem 1.1rem;border-radius:4px;cursor:pointer;font-weight:700;font-size:.85rem;display:flex;align-items:center;gap:.5rem;transition:background .2s}
+    .cart-btn:hover{background:#f0b030}
+    .cart-count{background:#000;color:var(--accent);border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:800}
+    .admin-toggle-btn{background:var(--surface);border:1px solid #555;color:var(--muted);padding:.4rem .9rem;border-radius:4px;cursor:pointer;font-size:.8rem;font-weight:600;transition:all .2s}
+    .admin-toggle-btn:hover,.admin-toggle-btn.active{border-color:var(--accent);color:var(--accent)}
+    .admin-bar{background:#1c1a10;border-bottom:2px solid var(--accent);padding:.5rem 2rem;display:none;align-items:center;gap:.75rem;flex-wrap:wrap}
+    .admin-bar.visible{display:flex}
+    .admin-bar-label{font-size:.72rem;letter-spacing:2px;text-transform:uppercase;color:var(--accent);font-weight:700}
+    .ab-btn{background:var(--surface);border:1px solid var(--border);color:var(--text);padding:.35rem .85rem;border-radius:4px;cursor:pointer;font-size:.8rem;font-weight:600;transition:all .2s;display:flex;align-items:center;gap:.4rem}
+    .ab-btn:hover{border-color:var(--accent);color:var(--accent)}
+    .ab-btn.danger:hover{border-color:var(--red);color:var(--red)}
+    .ab-spacer{flex:1}
+
+    /* HERO */
+    .hero{position:relative;padding:5rem 2rem 3rem;overflow:hidden;text-align:center}
+    .hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 50% 0%,rgba(232,160,32,.12) 0%,transparent 70%),linear-gradient(180deg,rgba(196,91,26,.08) 0%,transparent 60%);pointer-events:none}
+    .hero-label{display:inline-block;font-size:.72rem;letter-spacing:3px;text-transform:uppercase;color:var(--accent);border:1px solid var(--accent);padding:.3rem .9rem;border-radius:2px;margin-bottom:1.5rem}
+    .hero h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(3rem,9vw,6.5rem);line-height:.95;letter-spacing:3px;margin-bottom:.6rem}
+    body.rtl .hero h1{font-family:'Tajawal',sans-serif;font-weight:800;line-height:1.15;font-size:clamp(2.5rem,7vw,5rem)}
+    .hero h1 em{color:var(--accent);font-style:normal}
+    .hero p{color:var(--muted);max-width:520px;margin:1rem auto 0;font-size:1rem;line-height:1.65}
+    .hero-strip{display:flex;justify-content:center;gap:2.5rem;flex-wrap:wrap;border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:1rem 2rem;margin-top:3rem}
+    .strip-item{font-size:.78rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+    .strip-item strong{color:var(--accent);margin-inline-end:.35rem}
+
+    /* PARENT NAV TABS */
+    .parent-nav{display:flex;border-bottom:2px solid var(--border);background:var(--surface)}
+    .parent-tab{flex:1;padding:.9rem 1rem;text-align:center;cursor:pointer;font-size:.88rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-2px;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:.5rem}
+    body.rtl .parent-tab{letter-spacing:0;font-family:'Tajawal',sans-serif}
+    .parent-tab:hover{color:var(--text);background:rgba(255,255,255,.03)}
+    .parent-tab.active-store{color:#4a9fd4;border-bottom-color:#4a9fd4;background:rgba(74,159,212,.06)}
+    .parent-tab.active-service{color:#a07ad4;border-bottom-color:#a07ad4;background:rgba(160,122,212,.06)}
+    .parent-tab-count{background:var(--border);color:var(--muted);border-radius:50px;font-size:.65rem;padding:.1rem .45rem;font-weight:700}
+    .parent-tab.active-store .parent-tab-count{background:rgba(74,159,212,.2);color:#4a9fd4}
+    .parent-tab.active-service .parent-tab-count{background:rgba(160,122,212,.2);color:#a07ad4}
+
+    /* SUB CATEGORY NAV */
+    .cat-nav-wrapper{border-bottom:1px solid var(--border);display:none}
+    .cat-nav-wrapper.visible{display:block}
+    .cat-nav-label{padding:.5rem 2rem .25rem;font-size:.65rem;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
+    .cat-nav{display:flex;gap:.5rem;overflow-x:auto;padding:.6rem 2rem 1rem;scrollbar-width:none}
+    .cat-nav::-webkit-scrollbar{display:none}
+    .cat-pill{flex-shrink:0;background:var(--card);border:1px solid var(--border);color:var(--muted);padding:.38rem 1rem;border-radius:50px;cursor:pointer;font-size:.8rem;font-weight:600;white-space:nowrap;transition:all .2s}
+    .cat-pill:hover{color:var(--text);border-color:#666}
+    .cat-pill.active-store{background:rgba(74,159,212,.15);border-color:#4a9fd4;color:#4a9fd4}
+    .cat-pill.active-service{background:rgba(160,122,212,.15);border-color:#a07ad4;color:#a07ad4}
+
+    /* PARENT SECTION WRAPPER */
+    .parent-section{display:none}
+    .parent-section.visible{display:block;animation:fadeUp .3s ease}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+    /* SECTION HEAD */
+    .section-head{padding:2rem 2rem .75rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;border-bottom:1px solid var(--border);margin-bottom:1.5rem}
+    .section-head-left{display:flex;align-items:baseline;gap:.75rem}
+    .section-head h2{font-family:'Bebas Neue',sans-serif;font-size:1.9rem;letter-spacing:2px}
+    body.rtl .section-head h2{font-family:'Tajawal',sans-serif;font-size:1.6rem;font-weight:800}
+    .section-head h2 .cat-icon{color:var(--accent)}
+    .section-head small{color:var(--muted);font-size:.78rem}
+    .section-head-actions{display:none;gap:.5rem}
+    .admin-mode .section-head-actions{display:flex}
+    .sh-btn{background:var(--surface);border:1px solid var(--border);color:var(--muted);padding:.3rem .75rem;border-radius:4px;cursor:pointer;font-size:.75rem;font-weight:600;transition:all .2s}
+    .sh-btn:hover{border-color:var(--accent);color:var(--accent)}
+    .sh-btn.del:hover{border-color:var(--red);color:var(--red)}
+
+    .category-section{padding:0 2rem 3rem;display:none}
+    .category-section.visible{display:block}
+
+    /* GRID & CARDS */
+    .products-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1.1rem}
+    .product-card{background:var(--card);border:1px solid var(--border);border-radius:8px;overflow:hidden;transition:transform .25s,border-color .25s,box-shadow .25s;position:relative}
+    .product-card:hover{transform:translateY(-4px);border-color:var(--accent);box-shadow:0 10px 32px rgba(232,160,32,.1)}
+    .admin-mode .product-card:hover{transform:none;border-color:var(--border);box-shadow:none}
+    .card-img{height:140px;display:flex;align-items:center;justify-content:center;font-size:3rem;background:var(--surface);position:relative}
+    .card-img::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(0,0,0,.35))}
+    .card-id{position:absolute;top:.6rem;inset-inline-end:.6rem;background:rgba(0,0,0,.55);color:var(--muted);font-size:.6rem;padding:.15rem .4rem;border-radius:3px;font-family:monospace;z-index:2}
+    .card-body{padding:.9rem 1rem .75rem}
+    .card-body h3{font-size:.93rem;font-weight:700;margin-bottom:.2rem;line-height:1.3}
+    .card-body p{font-size:.75rem;color:var(--muted);line-height:1.5}
+    .card-footer{display:flex;align-items:center;justify-content:space-between;padding:.7rem 1rem;border-top:1px solid var(--border)}
+    .stock-badge{font-size:.72rem;font-weight:700;padding:.25rem .6rem;border-radius:4px}
+    .in-stock{background:rgba(50,180,80,.15);color:#50c060;border:1px solid rgba(50,180,80,.3)}
+    .out-stock{background:rgba(200,60,60,.12);color:#d06060;border:1px solid rgba(200,60,60,.25)}
+    .add-btn{background:var(--accent);color:#000;border:none;padding:.38rem .85rem;border-radius:4px;cursor:pointer;font-weight:700;font-size:.78rem;transition:background .15s,transform .1s}
+    .add-btn:hover{background:#f0b030;transform:scale(1.04)}
+    .add-btn.added{background:#3a7a3a;color:#fff}
+    .card-admin-overlay{display:none;position:absolute;inset:0;background:rgba(15,15,14,.88);z-index:5;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;padding:1rem}
+    .admin-mode .card-admin-overlay{display:flex}
+    .cao-btn{width:100%;background:var(--surface);border:1px solid var(--border);color:var(--text);padding:.45rem;border-radius:5px;cursor:pointer;font-size:.82rem;font-weight:700;transition:all .18s;text-align:center}
+    .cao-btn:hover{background:var(--accent);border-color:var(--accent);color:#000}
+    .cao-btn.red:hover{background:var(--red);border-color:var(--red);color:#fff}
+
+    /* CART */
+    .overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;display:none;backdrop-filter:blur(3px)}
+    .overlay.open{display:block;animation:fadeIn .2s ease}
+    @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+    .cart-drawer{position:fixed;top:0;bottom:0;inset-inline-end:-440px;width:400px;max-width:95vw;background:var(--surface);border-inline-start:1px solid var(--border);z-index:201;display:flex;flex-direction:column;transition:inset-inline-end .35s cubic-bezier(.4,0,.2,1)}
+    .cart-drawer.open{inset-inline-end:0}
+    .drawer-head{padding:1.1rem 1.4rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+    .drawer-head h3{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;letter-spacing:2px}
+    body.rtl .drawer-head h3{font-family:'Tajawal',sans-serif;font-weight:800;letter-spacing:0}
+    .close-btn{background:none;border:none;color:var(--muted);font-size:1.3rem;cursor:pointer}
+    .close-btn:hover{color:var(--text)}
+    .cart-items{flex:1;overflow-y:auto;padding:1rem 1.4rem;display:flex;flex-direction:column;gap:.7rem}
+    .cart-item{display:flex;align-items:center;gap:.8rem;background:var(--card);border:1px solid var(--border);border-radius:6px;padding:.7rem}
+    .ci-icon{font-size:1.8rem;width:42px;text-align:center;flex-shrink:0}
+    .ci-info{flex:1;min-width:0}
+    .ci-info h4{font-size:.85rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .ci-info span{font-size:.7rem;color:var(--muted)}
+    .ci-controls{display:flex;align-items:center;gap:.35rem}
+    .qty-btn{width:24px;height:24px;background:var(--border);border:none;color:var(--text);border-radius:3px;cursor:pointer;font-size:.9rem;font-weight:700;display:flex;align-items:center;justify-content:center;transition:background .15s}
+    .qty-btn:hover{background:var(--accent);color:#000}
+    .qty-val{font-size:.88rem;font-weight:700;min-width:20px;text-align:center}
+    .empty-cart{text-align:center;color:var(--muted);padding:3rem 1rem}
+    .empty-cart .ec-icon{font-size:2.8rem;margin-bottom:.5rem}
+    .drawer-foot{padding:1.1rem 1.4rem;border-top:1px solid var(--border)}
+    .total-row{display:flex;justify-content:space-between;margin-bottom:1rem;font-weight:700}
+    .total-row span:last-child{color:var(--accent);font-size:1.15rem}
+    .checkout-btn{width:100%;background:var(--accent);color:#000;border:none;padding:.8rem;border-radius:5px;font-size:.95rem;font-weight:800;cursor:pointer;letter-spacing:1px;transition:background .2s}
+    .checkout-btn:hover{background:#f0b030}
+
+    /* MODALS */
+    .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:500;display:none;align-items:center;justify-content:center;padding:1rem;backdrop-filter:blur(4px)}
+    .modal-bg.open{display:flex}
+    .modal{background:var(--surface);border:1px solid var(--border);border-radius:10px;width:100%;max-width:520px;max-height:90vh;overflow-y:auto;padding:2rem;position:relative}
+    .modal h3{font-family:'Bebas Neue',sans-serif;font-size:1.6rem;letter-spacing:2px;margin-bottom:1.5rem;color:var(--accent)}
+    body.rtl .modal h3{font-family:'Tajawal',sans-serif;font-weight:800}
+    .modal-close{position:absolute;top:1rem;inset-inline-end:1rem;background:none;border:none;color:var(--muted);font-size:1.3rem;cursor:pointer}
+    .modal-close:hover{color:var(--text)}
+    .form-group{margin-bottom:1rem}
+    .form-group label{display:block;font-size:.78rem;font-weight:700;letter-spacing:1px;color:var(--muted);margin-bottom:.4rem;text-transform:uppercase}
+    .form-group input,.form-group select,.form-group textarea{width:100%;background:var(--card);border:1px solid var(--border);color:var(--text);padding:.6rem .85rem;border-radius:5px;font-size:.9rem;font-family:inherit;transition:border-color .2s}
+    .form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:var(--accent)}
+    .form-group textarea{resize:vertical;min-height:70px}
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+    .modal-actions{display:flex;gap:.75rem;margin-top:1.5rem}
+    .modal-actions button{flex:1;padding:.7rem;border-radius:5px;cursor:pointer;font-weight:700;font-size:.9rem;border:none;transition:all .2s}
+    .btn-primary{background:var(--accent);color:#000}
+    .btn-primary:hover{background:#f0b030}
+    .btn-secondary{background:var(--border);color:var(--text)}
+    .btn-secondary:hover{background:#444}
+    .btn-danger{background:rgba(224,80,80,.15);color:var(--red);border:1px solid var(--red)!important}
+    .btn-danger:hover{background:var(--red);color:#fff}
+    .login-modal{max-width:360px}
+    .login-logo{font-family:'Bebas Neue',sans-serif;font-size:2rem;letter-spacing:3px;color:var(--accent);text-align:center;margin-bottom:.25rem}
+    .login-sub{text-align:center;color:var(--muted);font-size:.82rem;margin-bottom:1.5rem}
+    .login-error{background:rgba(224,80,80,.1);border:1px solid var(--red);color:var(--red);padding:.5rem .75rem;border-radius:5px;font-size:.82rem;margin-bottom:1rem;display:none}
+    .login-error.show{display:block}
+    .confirm-modal{max-width:380px}
+    .confirm-modal p{color:var(--muted);font-size:.92rem;margin-bottom:1.5rem;line-height:1.6}
+
+
+    /* SUBMISSIONS PANEL */
+    .sub-panel{position:fixed;inset:0;background:var(--bg);z-index:400;display:none;flex-direction:column;overflow:hidden}
+    .sub-panel.open{display:flex}
+    .sub-panel-head{background:var(--surface);border-bottom:2px solid var(--accent);padding:1rem 2rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+    .sub-panel-head h2{font-family:'Bebas Neue',sans-serif;font-size:1.8rem;letter-spacing:2px;color:var(--accent)}
+    body.rtl .sub-panel-head h2{font-family:'Tajawal',sans-serif;font-weight:800}
+    .sub-head-right{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+    .sub-stat{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:.35rem .9rem;font-size:.78rem;color:var(--muted)}
+    .sub-stat strong{color:var(--accent)}
+    .sub-body{flex:1;overflow-y:auto;padding:1.5rem 2rem}
+    .sub-empty{text-align:center;color:var(--muted);padding:5rem 1rem}
+    .sub-empty .se-icon{font-size:3rem;margin-bottom:.75rem}
+    .sub-table-wrap{overflow-x:auto}
+    .sub-table{width:100%;border-collapse:collapse;font-size:.84rem}
+    .sub-table th{background:var(--surface);color:var(--muted);font-size:.7rem;letter-spacing:1.5px;text-transform:uppercase;padding:.65rem 1rem;text-align:start;border-bottom:1px solid var(--border);white-space:nowrap}
+    .sub-table td{padding:.75rem 1rem;border-bottom:1px solid var(--border);vertical-align:top;max-width:220px}
+    .sub-table tr:hover td{background:rgba(255,255,255,.02)}
+    .status-badge{display:inline-block;font-size:.68rem;font-weight:700;padding:.2rem .55rem;border-radius:50px;letter-spacing:.5px}
+    .status-pending{background:rgba(232,160,32,.15);color:var(--accent);border:1px solid rgba(232,160,32,.3)}
+    .status-handled{background:rgba(50,180,80,.12);color:#50c060;border:1px solid rgba(50,180,80,.25)}
+    .sub-items-list{font-size:.75rem;color:var(--muted);line-height:1.7;max-height:80px;overflow-y:auto}
+    .sub-actions{display:flex;gap:.4rem;flex-wrap:wrap}
+    .sa-btn{background:var(--surface);border:1px solid var(--border);color:var(--muted);padding:.28rem .65rem;border-radius:4px;cursor:pointer;font-size:.72rem;font-weight:600;transition:all .18s;white-space:nowrap}
+    .sa-btn:hover{border-color:var(--accent);color:var(--accent)}
+    .sa-btn.red:hover{border-color:var(--red);color:var(--red)}
+    .sa-btn.green{border-color:rgba(50,180,80,.4);color:#50c060}
+    .sa-btn.green:hover{background:rgba(50,180,80,.15)}
+    /* REQUEST FORM */
+    .req-form{padding:1.25rem 1.4rem;border-top:1px solid var(--border);background:var(--card)}
+    .req-form-title{font-size:.75rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:.85rem}
+    .req-fields{display:grid;grid-template-columns:1fr 1fr;gap:.65rem;margin-bottom:.65rem}
+    .req-fields input,.req-msg{width:100%;background:var(--surface);border:1px solid var(--border);color:var(--text);padding:.55rem .85rem;border-radius:5px;font-size:.85rem;font-family:inherit;transition:border-color .2s}
+    .req-fields input:focus,.req-msg:focus{outline:none;border-color:var(--accent)}
+    .req-msg{resize:none;height:60px;margin-bottom:.65rem}
+    .req-submit{width:100%;background:var(--accent);color:#000;border:none;padding:.75rem;border-radius:5px;font-size:.92rem;font-weight:800;cursor:pointer;letter-spacing:1px;transition:background .2s}
+    .req-submit:hover{background:#f0b030}
+    .req-submit:disabled{background:#555;color:#888;cursor:not-allowed}
+
+
+
+
+    /* ══════════ CLIENT PORTAL ══════════ */
+    .portal-btn{background:var(--surface);border:1px solid #4a9fd4;color:#4a9fd4;padding:.4rem .9rem;border-radius:4px;cursor:pointer;font-size:.8rem;font-weight:600;transition:all .2s}
+    .portal-btn:hover{background:rgba(74,159,212,.12)}
+    .portal-btn.logged-in{border-color:#50c060;color:#50c060}
+    .portal-btn.logged-in:hover{background:rgba(50,180,80,.1)}
+
+    /* PORTAL PANEL */
+    .portal-panel{position:fixed;inset:0;background:var(--bg);z-index:400;display:none;flex-direction:column;overflow:hidden}
+    .portal-panel.open{display:flex}
+    .portal-head{background:var(--surface);border-bottom:2px solid #4a9fd4;padding:1rem 2rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;flex-shrink:0}
+    .portal-head h2{font-family:'Bebas Neue',sans-serif;font-size:1.8rem;letter-spacing:2px;color:#4a9fd4}
+    body.rtl .portal-head h2{font-family:'Tajawal',sans-serif;font-weight:800}
+    .portal-head-right{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+    .portal-body{flex:1;overflow-y:auto;padding:2rem}
+
+    /* AUTH TABS */
+    .auth-wrap{max-width:420px;margin:0 auto;padding-top:1rem}
+    .auth-tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:1.75rem}
+    .auth-tab{flex:1;text-align:center;padding:.7rem;cursor:pointer;font-size:.85rem;font-weight:700;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-1px;transition:all .2s;letter-spacing:.5px}
+    .auth-tab.active{color:#4a9fd4;border-bottom-color:#4a9fd4}
+    .auth-form{display:none}
+    .auth-form.active{display:block}
+    .auth-error{background:rgba(224,80,80,.1);border:1px solid var(--red);color:var(--red);padding:.5rem .85rem;border-radius:5px;font-size:.82rem;margin-bottom:1rem;display:none}
+    .auth-error.show{display:block}
+    .auth-success{background:rgba(50,180,80,.1);border:1px solid #50c060;color:#50c060;padding:.5rem .85rem;border-radius:5px;font-size:.82rem;margin-bottom:1rem;display:none}
+    .auth-success.show{display:block}
+    .auth-divider{text-align:center;color:var(--muted);font-size:.78rem;margin:1rem 0}
+
+    /* DASHBOARD */
+    .dash-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.75rem;flex-wrap:wrap;gap:.75rem}
+    .dash-welcome{font-size:1rem;color:var(--muted)}
+    .dash-welcome strong{color:var(--text);font-size:1.1rem}
+    .dash-actions{display:flex;gap:.6rem;flex-wrap:wrap}
+
+    /* PROJECT CARDS */
+    .projects-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.25rem}
+    .proj-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1.25rem;cursor:pointer;transition:all .25s;position:relative}
+    .proj-card:hover{border-color:#4a9fd4;box-shadow:0 8px 28px rgba(74,159,212,.12);transform:translateY(-3px)}
+    .proj-card-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:.75rem}
+    .proj-icon{font-size:2rem;margin-bottom:.5rem}
+    .proj-status{font-size:.65rem;font-weight:700;padding:.2rem .55rem;border-radius:50px;text-transform:uppercase;letter-spacing:.5px}
+    .proj-active{background:rgba(74,159,212,.15);color:#4a9fd4;border:1px solid rgba(74,159,212,.3)}
+    .proj-completed{background:rgba(50,180,80,.12);color:#50c060;border:1px solid rgba(50,180,80,.25)}
+    .proj-name{font-size:1.05rem;font-weight:700;margin-bottom:.3rem;line-height:1.3}
+    .proj-desc{font-size:.78rem;color:var(--muted);line-height:1.5;margin-bottom:.85rem}
+    .proj-meta{display:flex;gap:1rem;flex-wrap:wrap;border-top:1px solid var(--border);padding-top:.75rem;margin-top:auto}
+    .proj-meta-item{font-size:.72rem;color:var(--muted);display:flex;align-items:center;gap:.3rem}
+    .proj-meta-item strong{color:var(--accent)}
+    .proj-card-actions{position:absolute;top:.75rem;inset-inline-end:.75rem;display:flex;gap:.35rem;opacity:0;transition:opacity .2s}
+    .proj-card:hover .proj-card-actions{opacity:1}
+    .pca-btn{background:var(--surface);border:1px solid var(--border);color:var(--muted);width:28px;height:28px;border-radius:4px;cursor:pointer;font-size:.78rem;display:flex;align-items:center;justify-content:center;transition:all .15s}
+    .pca-btn:hover{border-color:var(--accent);color:var(--accent)}
+    .pca-btn.red:hover{border-color:var(--red);color:var(--red)}
+    .no-projects{text-align:center;color:var(--muted);padding:4rem 1rem}
+    .no-projects .np-icon{font-size:3rem;margin-bottom:.75rem}
+
+    /* PROJECT DETAIL */
+    .proj-detail{display:none}
+    .proj-detail.open{display:block}
+    .proj-detail-head{display:flex;align-items:center;gap:1rem;margin-bottom:1.75rem;flex-wrap:wrap}
+    .back-btn{background:var(--surface);border:1px solid var(--border);color:var(--muted);padding:.4rem .85rem;border-radius:4px;cursor:pointer;font-size:.8rem;font-weight:600;transition:all .2s;display:flex;align-items:center;gap:.4rem}
+    .back-btn:hover{border-color:#4a9fd4;color:#4a9fd4}
+    .proj-detail-info{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:1.25rem;margin-bottom:1.75rem;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:1rem}
+    .pdi-item label{font-size:.65rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:.2rem}
+    .pdi-item span{font-size:.9rem;font-weight:600}
+    .pdi-item a{color:#4a9fd4;text-decoration:none;font-size:.82rem}
+
+    /* REQUESTS IN PROJECT */
+    .req-list{display:flex;flex-direction:column;gap:.85rem}
+    .req-card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:1rem}
+    .req-card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:.65rem;flex-wrap:wrap;gap:.5rem}
+    .req-id{font-family:monospace;font-size:.72rem;color:var(--muted)}
+    .req-date{font-size:.72rem;color:var(--muted)}
+    .req-items-wrap{font-size:.78rem;color:var(--muted);line-height:1.7;margin-bottom:.5rem}
+    .req-notes-wrap{font-size:.75rem;color:var(--muted);font-style:italic}
+    .no-reqs{text-align:center;color:var(--muted);padding:2.5rem 1rem;font-size:.88rem}
+
+    /* PROJECT MODAL */
+    .proj-modal{max-width:480px}
+
+    /* PROJECT SELECT IN REQUEST FORM */
+    .proj-select-wrap{margin-bottom:.65rem;display:none}
+    .proj-select-wrap.show{display:block}
+    .proj-select-label{font-size:.72rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:.4rem;display:block}
+    .proj-select-wrap select{width:100%;background:var(--surface);border:1px solid var(--border);color:var(--text);padding:.55rem .85rem;border-radius:5px;font-size:.85rem;font-family:inherit}
+    .proj-select-wrap select:focus{outline:none;border-color:#4a9fd4}
+
+    @media(max-width:600px){
+      .portal-head{padding:.75rem .85rem}
+      .portal-head h2{font-size:1.4rem}
+      .portal-body{padding:1rem .85rem}
+      .projects-grid{grid-template-columns:1fr}
+      .proj-detail-info{grid-template-columns:1fr 1fr}
+      .auth-wrap{padding-top:0}
+    }
+
+    /* LOCATION */
+    .loc-btn{width:100%;background:var(--surface);border:1px solid var(--border);color:var(--muted);padding:.55rem .85rem;border-radius:5px;font-size:.82rem;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:.5rem;transition:all .2s;margin-bottom:.65rem}
+    .loc-btn:hover{border-color:#4a9fd4;color:#4a9fd4}
+    .loc-btn.success{border-color:#50c060;color:#50c060;background:rgba(50,180,80,.08)}
+    .loc-btn.loading{border-color:var(--accent);color:var(--accent);cursor:wait}
+    .loc-btn.error{border-color:var(--red);color:var(--red)}
+    .loc-result{font-size:.72rem;color:var(--muted);background:var(--card);border:1px solid var(--border);border-radius:5px;padding:.5rem .75rem;margin-bottom:.65rem;display:none;line-height:1.5}
+    .loc-result.show{display:block}
+    .loc-result strong{color:var(--text);display:block;margin-bottom:.15rem}
+    /* TOAST */
+    .toast{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%);background:var(--accent);color:#000;padding:.55rem 1.3rem;border-radius:50px;font-weight:700;font-size:.86rem;z-index:600;opacity:0;pointer-events:none;transition:opacity .25s;white-space:nowrap}
+    .toast.show{opacity:1}
+    .toast.error{background:var(--red);color:#fff}
+
+    footer{border-top:1px solid var(--border);padding:2rem;text-align:center;color:var(--muted);font-size:.8rem}
+    footer strong{color:var(--accent)}
+
+
+    /* ══════════ RESPONSIVE ══════════ */
+
+    /* Tablet — 768px */
+    @media(max-width:768px){
+      .products-grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+      .hero h1{font-size:clamp(2.8rem,8vw,5rem)}
+      .hero{padding:3.5rem 1.5rem 2.5rem}
+      .hero p{font-size:.92rem}
+      .hero-strip{gap:1.5rem;padding:.75rem 1.5rem}
+      .strip-item{font-size:.72rem}
+      .cat-nav{padding:.6rem 1.5rem .8rem}
+      .category-section{padding:0 1.5rem 2.5rem}
+      .section-head{padding:1.75rem 1.5rem .6rem}
+      .sub-panel-head{padding:.85rem 1.5rem}
+      .sub-body{padding:1.25rem 1.5rem}
+    }
+
+    /* Mobile — 600px */
+    @media(max-width:600px){
+
+      /* HEADER */
+      header{padding:0 .85rem;height:56px}
+      .logo{font-size:1.55rem}
+      body.rtl .logo{font-size:1.25rem}
+      .header-right{gap:.4rem}
+      .lang-toggle{padding:.35rem .7rem;font-size:.75rem;letter-spacing:0}
+      .cart-btn{padding:.38rem .8rem;font-size:.78rem}
+      .admin-toggle-btn{padding:.35rem .65rem;font-size:.73rem}
+
+      /* ADMIN BAR */
+      .admin-bar{padding:.5rem .85rem;gap:.4rem;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
+      .admin-bar::-webkit-scrollbar{display:none}
+      .admin-bar-label{display:none}
+      .ab-btn{font-size:.73rem;padding:.3rem .65rem;white-space:nowrap;flex-shrink:0}
+
+      /* HERO */
+      .hero{padding:2.5rem .85rem 2rem}
+      .hero-label{font-size:.65rem;letter-spacing:2px;margin-bottom:1rem}
+      .hero h1{font-size:clamp(2.4rem,11vw,3.5rem);line-height:.95;letter-spacing:1px}
+      body.rtl .hero h1{font-size:clamp(2rem,9vw,3rem);line-height:1.1}
+      .hero p{font-size:.85rem;margin-top:.75rem}
+      .hero-strip{gap:1rem;padding:.65rem .85rem;margin-top:2rem;justify-content:space-around}
+      .strip-item{font-size:.65rem;letter-spacing:.5px;text-align:center}
+
+      /* PARENT TABS */
+      .parent-nav{height:48px}
+      .parent-tab{font-size:.78rem;letter-spacing:.5px;padding:.6rem .5rem;gap:.3rem}
+      body.rtl .parent-tab{font-size:.85rem}
+      .parent-tab-count{font-size:.6rem;padding:.1rem .35rem}
+
+      /* CATEGORY NAV */
+      .cat-nav{padding:.5rem .85rem .75rem;gap:.4rem}
+      .cat-pill{font-size:.75rem;padding:.32rem .8rem}
+
+      /* SECTION HEAD */
+      .section-head{padding:1.5rem .85rem .6rem;flex-direction:column;align-items:flex-start;gap:.35rem}
+      .section-head-left{flex-direction:column;gap:.1rem}
+      .section-head h2{font-size:1.5rem;letter-spacing:1px}
+      body.rtl .section-head h2{font-size:1.3rem}
+      .section-head small{font-size:.72rem}
+      .section-head-actions{gap:.35rem}
+      .sh-btn{font-size:.7rem;padding:.25rem .6rem}
+
+      /* CATEGORY SECTIONS */
+      .category-section{padding:0 .85rem 2rem}
+
+      /* PRODUCT GRID */
+      .products-grid{grid-template-columns:repeat(2,1fr);gap:.75rem}
+
+      /* PRODUCT CARD */
+      .card-img{height:120px}
+      .card-body{padding:.7rem .75rem .5rem}
+      .card-body h3{font-size:.84rem}
+      .card-body p{font-size:.7rem;margin-bottom:.3rem}
+      .card-footer{padding:.55rem .75rem}
+      .stock-badge{font-size:.65rem;padding:.2rem .45rem}
+      .add-btn{font-size:.72rem;padding:.32rem .7rem}
+      .card-id{font-size:.55rem;padding:.1rem .3rem}
+
+      /* ADMIN CARD OVERLAY — always visible on mobile, smaller buttons */
+      .admin-mode .card-admin-overlay{position:static;background:var(--surface);border-top:1px solid var(--border);flex-direction:row;padding:.5rem .75rem;gap:.4rem;justify-content:flex-start}
+      .cao-btn{width:auto;flex:1;font-size:.7rem;padding:.32rem .4rem}
+
+      /* CART DRAWER */
+      .cart-drawer{width:100%;max-width:100%;inset-inline-end:-100%}
+      .drawer-head{padding:.85rem 1rem}
+      .drawer-head h3{font-size:1.2rem}
+      .cart-items{padding:.75rem 1rem}
+      .cart-item{padding:.55rem}
+      .ci-icon{font-size:1.5rem;width:36px}
+      .ci-info h4{font-size:.8rem}
+      .drawer-foot{padding:.85rem 1rem}
+      .checkout-btn{font-size:.88rem;padding:.72rem}
+      .req-form{padding:1rem}
+      .req-fields{grid-template-columns:1fr}
+      .req-fields input{font-size:.82rem}
+      .req-msg{font-size:.82rem}
+      .req-submit{font-size:.88rem;padding:.7rem}
+
+      /* MODALS */
+      .modal-bg{padding:.5rem}
+      .modal{padding:1.25rem;max-height:95vh;border-radius:8px}
+      .modal h3{font-size:1.35rem;margin-bottom:1.1rem}
+      .form-row{grid-template-columns:1fr}
+      .form-group label{font-size:.72rem}
+      .form-group input,.form-group select,.form-group textarea{font-size:.85rem;padding:.5rem .75rem}
+      .modal-actions button{font-size:.82rem;padding:.6rem}
+      .login-modal{max-width:100%}
+      .confirm-modal{max-width:100%}
+
+      /* SUBMISSIONS PANEL */
+      .sub-panel-head{padding:.75rem .85rem;flex-direction:column;align-items:flex-start;gap:.6rem}
+      .sub-panel-head h2{font-size:1.4rem}
+      .sub-head-right{width:100%;gap:.4rem}
+      .sub-stat{font-size:.72rem;padding:.28rem .65rem}
+      .sub-body{padding:.85rem}
+
+      /* SUBMISSIONS — card layout on mobile instead of table */
+      .sub-table-wrap{display:none!important}
+      .sub-cards{display:flex;flex-direction:column;gap:.85rem}
+      .sub-card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:1rem;display:flex;flex-direction:column;gap:.55rem}
+      .sc-row{display:flex;justify-content:space-between;align-items:flex-start;gap:.5rem}
+      .sc-label{font-size:.65rem;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:.15rem}
+      .sc-val{font-size:.85rem;font-weight:600}
+      .sc-val a{color:var(--accent);text-decoration:none}
+      .sc-items{font-size:.75rem;color:var(--muted);line-height:1.6}
+      .sc-notes{font-size:.75rem;color:var(--muted);font-style:italic}
+      .sc-date{font-size:.7rem;color:var(--muted)}
+
+  
+
+    /* ══════════ CLIENT PORTAL ══════════ */
+    .portal-btn{background:var(--surface);border:1px solid #4a9fd4;color:#4a9fd4;padding:.4rem .9rem;border-radius:4px;cursor:pointer;font-size:.8rem;font-weight:600;transition:all .2s}
+    .portal-btn:hover{background:rgba(74,159,212,.12)}
+    .portal-btn.logged-in{border-color:#50c060;color:#50c060}
+    .portal-btn.logged-in:hover{background:rgba(50,180,80,.1)}
+
+    /* PORTAL PANEL */
+    .portal-panel{position:fixed;inset:0;background:var(--bg);z-index:400;display:none;flex-direction:column;overflow:hidden}
+    .portal-panel.open{display:flex}
+    .portal-head{background:var(--surface);border-bottom:2px solid #4a9fd4;padding:1rem 2rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;flex-shrink:0}
+    .portal-head h2{font-family:'Bebas Neue',sans-serif;font-size:1.8rem;letter-spacing:2px;color:#4a9fd4}
+    body.rtl .portal-head h2{font-family:'Tajawal',sans-serif;font-weight:800}
+    .portal-head-right{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+    .portal-body{flex:1;overflow-y:auto;padding:2rem}
+
+    /* AUTH TABS */
+    .auth-wrap{max-width:420px;margin:0 auto;padding-top:1rem}
+    .auth-tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:1.75rem}
+    .auth-tab{flex:1;text-align:center;padding:.7rem;cursor:pointer;font-size:.85rem;font-weight:700;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-1px;transition:all .2s;letter-spacing:.5px}
+    .auth-tab.active{color:#4a9fd4;border-bottom-color:#4a9fd4}
+    .auth-form{display:none}
+    .auth-form.active{display:block}
+    .auth-error{background:rgba(224,80,80,.1);border:1px solid var(--red);color:var(--red);padding:.5rem .85rem;border-radius:5px;font-size:.82rem;margin-bottom:1rem;display:none}
+    .auth-error.show{display:block}
+    .auth-success{background:rgba(50,180,80,.1);border:1px solid #50c060;color:#50c060;padding:.5rem .85rem;border-radius:5px;font-size:.82rem;margin-bottom:1rem;display:none}
+    .auth-success.show{display:block}
+    .auth-divider{text-align:center;color:var(--muted);font-size:.78rem;margin:1rem 0}
+
+    /* DASHBOARD */
+    .dash-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.75rem;flex-wrap:wrap;gap:.75rem}
+    .dash-welcome{font-size:1rem;color:var(--muted)}
+    .dash-welcome strong{color:var(--text);font-size:1.1rem}
+    .dash-actions{display:flex;gap:.6rem;flex-wrap:wrap}
+
+    /* PROJECT CARDS */
+    .projects-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.25rem}
+    .proj-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1.25rem;cursor:pointer;transition:all .25s;position:relative}
+    .proj-card:hover{border-color:#4a9fd4;box-shadow:0 8px 28px rgba(74,159,212,.12);transform:translateY(-3px)}
+    .proj-card-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:.75rem}
+    .proj-icon{font-size:2rem;margin-bottom:.5rem}
+    .proj-status{font-size:.65rem;font-weight:700;padding:.2rem .55rem;border-radius:50px;text-transform:uppercase;letter-spacing:.5px}
+    .proj-active{background:rgba(74,159,212,.15);color:#4a9fd4;border:1px solid rgba(74,159,212,.3)}
+    .proj-completed{background:rgba(50,180,80,.12);color:#50c060;border:1px solid rgba(50,180,80,.25)}
+    .proj-name{font-size:1.05rem;font-weight:700;margin-bottom:.3rem;line-height:1.3}
+    .proj-desc{font-size:.78rem;color:var(--muted);line-height:1.5;margin-bottom:.85rem}
+    .proj-meta{display:flex;gap:1rem;flex-wrap:wrap;border-top:1px solid var(--border);padding-top:.75rem;margin-top:auto}
+    .proj-meta-item{font-size:.72rem;color:var(--muted);display:flex;align-items:center;gap:.3rem}
+    .proj-meta-item strong{color:var(--accent)}
+    .proj-card-actions{position:absolute;top:.75rem;inset-inline-end:.75rem;display:flex;gap:.35rem;opacity:0;transition:opacity .2s}
+    .proj-card:hover .proj-card-actions{opacity:1}
+    .pca-btn{background:var(--surface);border:1px solid var(--border);color:var(--muted);width:28px;height:28px;border-radius:4px;cursor:pointer;font-size:.78rem;display:flex;align-items:center;justify-content:center;transition:all .15s}
+    .pca-btn:hover{border-color:var(--accent);color:var(--accent)}
+    .pca-btn.red:hover{border-color:var(--red);color:var(--red)}
+    .no-projects{text-align:center;color:var(--muted);padding:4rem 1rem}
+    .no-projects .np-icon{font-size:3rem;margin-bottom:.75rem}
+
+    /* PROJECT DETAIL */
+    .proj-detail{display:none}
+    .proj-detail.open{display:block}
+    .proj-detail-head{display:flex;align-items:center;gap:1rem;margin-bottom:1.75rem;flex-wrap:wrap}
+    .back-btn{background:var(--surface);border:1px solid var(--border);color:var(--muted);padding:.4rem .85rem;border-radius:4px;cursor:pointer;font-size:.8rem;font-weight:600;transition:all .2s;display:flex;align-items:center;gap:.4rem}
+    .back-btn:hover{border-color:#4a9fd4;color:#4a9fd4}
+    .proj-detail-info{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:1.25rem;margin-bottom:1.75rem;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:1rem}
+    .pdi-item label{font-size:.65rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:.2rem}
+    .pdi-item span{font-size:.9rem;font-weight:600}
+    .pdi-item a{color:#4a9fd4;text-decoration:none;font-size:.82rem}
+
+    /* REQUESTS IN PROJECT */
+    .req-list{display:flex;flex-direction:column;gap:.85rem}
+    .req-card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:1rem}
+    .req-card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:.65rem;flex-wrap:wrap;gap:.5rem}
+    .req-id{font-family:monospace;font-size:.72rem;color:var(--muted)}
+    .req-date{font-size:.72rem;color:var(--muted)}
+    .req-items-wrap{font-size:.78rem;color:var(--muted);line-height:1.7;margin-bottom:.5rem}
+    .req-notes-wrap{font-size:.75rem;color:var(--muted);font-style:italic}
+    .no-reqs{text-align:center;color:var(--muted);padding:2.5rem 1rem;font-size:.88rem}
+
+    /* PROJECT MODAL */
+    .proj-modal{max-width:480px}
+
+    /* PROJECT SELECT IN REQUEST FORM */
+    .proj-select-wrap{margin-bottom:.65rem;display:none}
+    .proj-select-wrap.show{display:block}
+    .proj-select-label{font-size:.72rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:.4rem;display:block}
+    .proj-select-wrap select{width:100%;background:var(--surface);border:1px solid var(--border);color:var(--text);padding:.55rem .85rem;border-radius:5px;font-size:.85rem;font-family:inherit}
+    .proj-select-wrap select:focus{outline:none;border-color:#4a9fd4}
+
+    @media(max-width:600px){
+      .portal-head{padding:.75rem .85rem}
+      .portal-head h2{font-size:1.4rem}
+      .portal-body{padding:1rem .85rem}
+      .projects-grid{grid-template-columns:1fr}
+      .proj-detail-info{grid-template-columns:1fr 1fr}
+      .auth-wrap{padding-top:0}
+    }
+
+    /* LOCATION */
+    .loc-btn{width:100%;background:var(--surface);border:1px solid var(--border);color:var(--muted);padding:.55rem .85rem;border-radius:5px;font-size:.82rem;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:.5rem;transition:all .2s;margin-bottom:.65rem}
+    .loc-btn:hover{border-color:#4a9fd4;color:#4a9fd4}
+    .loc-btn.success{border-color:#50c060;color:#50c060;background:rgba(50,180,80,.08)}
+    .loc-btn.loading{border-color:var(--accent);color:var(--accent);cursor:wait}
+    .loc-btn.error{border-color:var(--red);color:var(--red)}
+    .loc-result{font-size:.72rem;color:var(--muted);background:var(--card);border:1px solid var(--border);border-radius:5px;padding:.5rem .75rem;margin-bottom:.65rem;display:none;line-height:1.5}
+    .loc-result.show{display:block}
+    .loc-result strong{color:var(--text);display:block;margin-bottom:.15rem}
+    /* TOAST */
+      .toast{font-size:.8rem;padding:.5rem 1rem;bottom:1rem;max-width:88vw;white-space:normal;text-align:center}
+
+      /* FOOTER */
+      footer{padding:1.5rem .85rem;font-size:.75rem}
+    }
+
+    /* Very small — 380px */
+    @media(max-width:380px){
+      .products-grid{grid-template-columns:repeat(2,1fr);gap:.5rem}
+      .hero h1{font-size:2.2rem}
+      .parent-tab{font-size:.7rem;padding:.55rem .3rem}
+      .cart-btn span:first-of-type{display:none}
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <a class="logo" href="#" id="logoEl"><span>MFM</span>STORES</a>
+  <div class="header-right">
+    <button class="admin-toggle-btn" id="adminToggleBtn" onclick="handleAdminToggle()">⚙ Admin</button>
+    <button class="portal-btn" id="portalBtn" onclick="openPortal()" style="display:none">👤 My Projects</button>
+    <button class="lang-toggle" onclick="toggleLang()">عربي / EN</button>
+    <button class="cart-btn" onclick="toggleCart()">
+      🛒 <span id="cartLabel">Cart</span>
+      <span class="cart-count" id="cartCount">0</span>
+    </button>
+  </div>
+</header>
+
+<div class="admin-bar" id="adminBar">
+  <span class="admin-bar-label">⚙ Admin Mode</span>
+  <button class="ab-btn" onclick="openAddItemModal(null)">➕ Add Item</button>
+  <button class="ab-btn" onclick="openAddCategoryModal()">📁 Add Category</button>
+  <button class="ab-btn" onclick="openSubmissionsPanel()">📋 Submissions <span id="subBadge" style="background:var(--accent);color:#000;border-radius:50px;font-size:.65rem;padding:.1rem .4rem;font-weight:800;margin-inline-start:.2rem">0</span></button>
+  <div class="ab-spacer"></div>
+  <button class="ab-btn danger" onclick="adminLogout()">🔒 Logout</button>
+</div>
+
+<section class="hero">
+  <div class="hero-label" id="heroLabel">Premium Construction Materials & Services</div>
+  <h1 id="heroTitle">MFM<br><em>STORES.</em></h1>
+  <p id="heroDesc">Everything you need from foundation to finishing — sourced from certified suppliers, delivered to your site.</p>
+  <div class="hero-strip">
+    <div class="strip-item"><strong id="itemCountStat">100+</strong><span id="s1">Products</span></div>
+    <div class="strip-item"><strong id="catCountStat">9</strong><span id="s2">Categories</span></div>
+    <div class="strip-item"><strong>100%</strong><span id="s3">Certified</span></div>
+    <div class="strip-item"><strong>24/7</strong><span id="s4">Support</span></div>
+  </div>
+</section>
+
+<!-- PARENT TABS -->
+<div class="parent-nav">
+  <div class="parent-tab active-store" id="tab-store" onclick="switchParent('store')">
+    🏪 <span id="tab-store-label">Store</span>
+    <span class="parent-tab-count" id="tab-store-count">0</span>
+  </div>
+  <div class="parent-tab" id="tab-service" onclick="switchParent('service')">
+    🛠 <span id="tab-service-label">Services</span>
+    <span class="parent-tab-count" id="tab-service-count">0</span>
+  </div>
+</div>
+
+<!-- STORE SUB NAV -->
+<div class="cat-nav-wrapper visible" id="nav-store">
+  <div class="cat-nav" id="catNav-store"></div>
+</div>
+<!-- SERVICE SUB NAV -->
+<div class="cat-nav-wrapper" id="nav-service">
+  <div class="cat-nav" id="catNav-service"></div>
+</div>
+
+<!-- STORE SECTIONS -->
+<div class="parent-section visible" id="psec-store">
+  <div id="mainContent-store"></div>
+</div>
+<!-- SERVICE SECTIONS -->
+<div class="parent-section" id="psec-service">
+  <div id="mainContent-service"></div>
+</div>
+
+<footer>
+  <p>© 2025 <strong>MFMSTORES</strong> · <span id="footerNote">All materials are certified & quality-tested.</span></p>
+</footer>
+
+<div class="overlay" id="overlay" onclick="toggleCart()"></div>
+<aside class="cart-drawer" id="cartDrawer">
+  <div class="drawer-head">
+    <h3 id="cartTitle">Your Cart</h3>
+    <button class="close-btn" onclick="toggleCart()">✕</button>
+  </div>
+  <div class="cart-items" id="cartItems"></div>
+  <div class="drawer-foot" id="drawerFootCart">
+    <div class="total-row"><span id="totalLabel">Total</span><span id="cartTotal">—</span></div>
+    <button class="checkout-btn" id="checkoutBtn" onclick="showRequestForm()">Request a Price Offer →</button>
+  </div>
+  <div class="req-form" id="reqForm" style="display:none">
+    <div class="req-form-title" id="reqFormTitle">Your Details</div>
+    <div class="proj-select-wrap" id="projSelectWrap">
+      <span class="proj-select-label" id="projSelectLabel">Link to Project</span>
+      <select id="reqProjSelect"><option value="">— No specific project —</option></select>
+    </div>
+    <div class="req-fields">
+      <input type="text" id="reqName" placeholder="Full Name *"/>
+      <input type="text" id="reqPhone" placeholder="Phone Number *"/>
+    </div>
+    <div class="req-fields">
+      <input type="email" id="reqEmail" placeholder="Email Address"/>
+      <input type="text" id="reqCompany" placeholder="Company (optional)"/>
+    </div>
+    <button class="loc-btn" id="locBtn" type="button" onclick="getLocation()">
+      📍 <span id="locBtnText">Share My Location</span>
+    </button>
+    <div class="loc-result" id="locResult">
+      <strong id="locAddress"></strong>
+      <span id="locCoords"></span>
+    </div>
+    <input type="hidden" id="reqLat"/>
+    <input type="hidden" id="reqLng"/>
+    <input type="hidden" id="reqAddress"/>
+    <textarea class="req-msg" id="reqMsg" placeholder="Additional notes or specifications..."></textarea>
+    <button class="req-submit" id="reqSubmitBtn" onclick="submitRequest()">Submit Price Request →</button>
+    <button style="width:100%;background:none;border:none;color:var(--muted);font-size:.78rem;cursor:pointer;padding:.5rem;margin-top:.3rem" onclick="hideRequestForm()" id="reqCancelBtn">← Back to Cart</button>
+  </div>
+</aside>
+
+<!-- LOGIN MODAL -->
+<div class="modal-bg" id="loginModal">
+  <div class="modal login-modal">
+    <div class="login-logo">🔐 ADMIN</div>
+    <div class="login-sub">Enter your credentials to access admin panel</div>
+    <div class="login-error" id="loginError">Incorrect username or password.</div>
+    <div class="form-group"><label>Username</label><input type="text" id="loginUser" placeholder="admin" autocomplete="off"/></div>
+    <div class="form-group"><label>Password</label><input type="password" id="loginPass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"/></div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeLoginModal()">Cancel</button>
+      <button class="btn-primary" onclick="doLogin()">Login</button>
+    </div>
+  </div>
+</div>
+
+<!-- ITEM MODAL -->
+<div class="modal-bg" id="itemModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeItemModal()">✕</button>
+    <h3 id="itemModalTitle">ADD ITEM</h3>
+    <input type="hidden" id="editItemId"/><input type="hidden" id="editItemCatId"/>
+    <div class="form-row">
+      <div class="form-group"><label>Item No.</label><input type="text" id="fItemId" placeholder="I00xxx"/></div>
+      <div class="form-group"><label>Icon</label><input type="text" id="fItemIcon" placeholder="🧱"/></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>English Name</label><input type="text" id="fNameEn"/></div>
+      <div class="form-group"><label>Arabic Name</label><input type="text" id="fNameAr" dir="rtl"/></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>English Description</label><textarea id="fDescEn"></textarea></div>
+      <div class="form-group"><label>Arabic Description</label><textarea id="fDescAr" dir="rtl"></textarea></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Category</label><select id="fCatId"></select></div>
+      <div class="form-group"><label>Stock (0 = Enquire)</label><input type="number" id="fStock" value="0" min="0" step="0.01"/></div>
+    </div>
+    <div class="form-group"><label>Image URL (leave blank to use icon)</label><input type="url" id="fItemImg" placeholder="https://..."/></div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeItemModal()">Cancel</button>
+      <button class="btn-primary" onclick="saveItem()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- CATEGORY MODAL -->
+<div class="modal-bg" id="catModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeCatModal()">✕</button>
+    <h3 id="catModalTitle">ADD CATEGORY</h3>
+    <input type="hidden" id="editCatId"/>
+    <div class="form-row">
+      <div class="form-group"><label>ID (slug)</label><input type="text" id="fCatSlug" placeholder="e.g. roofing"/></div>
+      <div class="form-group"><label>Icon</label><input type="text" id="fCatIcon" placeholder="🏠"/></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>English Name</label><input type="text" id="fCatNameEn"/></div>
+      <div class="form-group"><label>Arabic Name</label><input type="text" id="fCatNameAr" dir="rtl"/></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>English Subtitle</label><input type="text" id="fCatSubEn"/></div>
+      <div class="form-group"><label>Arabic Subtitle</label><input type="text" id="fCatSubAr" dir="rtl"/></div>
+    </div>
+    <div class="form-group">
+      <label>Parent Section</label>
+      <select id="fCatParent">
+        <option value="store">🏪 Store</option>
+        <option value="service">🛠 Services</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeCatModal()">Cancel</button>
+      <button class="btn-primary" onclick="saveCategory()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- MOVE MODAL -->
+<div class="modal-bg" id="moveModal">
+  <div class="modal" style="max-width:380px">
+    <button class="modal-close" onclick="closeMoveModal()">✕</button>
+    <h3>MOVE ITEM</h3>
+    <p style="color:var(--muted);font-size:.88rem;margin-bottom:1rem" id="moveItemLabel">—</p>
+    <input type="hidden" id="moveItemId"/>
+    <div class="form-group"><label>Move to Category</label><select id="fMoveCat"></select></div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeMoveModal()">Cancel</button>
+      <button class="btn-primary" onclick="doMoveItem()">Move</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM MODAL -->
+<div class="modal-bg" id="confirmModal">
+  <div class="modal confirm-modal">
+    <h3 id="confirmTitle">CONFIRM</h3>
+    <p id="confirmMsg"></p>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeConfirm()">Cancel</button>
+      <button class="btn-danger" onclick="doConfirm()" id="confirmOkBtn">Delete</button>
+    </div>
+  </div>
+</div>
+
+
+
+<!-- CLIENT PORTAL -->
+<div class="portal-panel" id="portalPanel">
+  <div class="portal-head">
+    <h2 id="portalHeadTitle">👤 CLIENT PORTAL</h2>
+    <div class="portal-head-right">
+      <span id="portalUserBadge" style="font-size:.82rem;color:var(--muted);display:none"></span>
+      <button class="ab-btn" id="portalLogoutBtn" style="display:none" onclick="clientLogout()">🔒 Logout</button>
+      <button class="ab-btn danger" onclick="closePortal()">✕ Close</button>
+    </div>
+  </div>
+  <div class="portal-body" id="portalBody">
+
+    <!-- AUTH VIEW -->
+    <div id="authView" class="auth-wrap">
+      <div class="auth-tabs">
+        <div class="auth-tab active" id="loginTab" onclick="switchAuthTab('login')">Sign In</div>
+        <div class="auth-tab" id="registerTab" onclick="switchAuthTab('register')">Create Account</div>
+      </div>
+
+      <!-- LOGIN -->
+      <div class="auth-form active" id="loginForm">
+        <div class="auth-error" id="loginErr"></div>
+        <div class="form-group"><label>Email Address</label><input type="email" id="clEmail" placeholder="your@email.com" onkeydown="if(event.key==='Enter')doClientLogin()"/></div>
+        <div class="form-group"><label>Password</label><input type="password" id="clPass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doClientLogin()"/></div>
+        <button class="btn-primary" style="width:100%;padding:.75rem;border:none;border-radius:5px;font-size:.95rem;font-weight:800;cursor:pointer;margin-top:.5rem" onclick="doClientLogin()">Sign In →</button>
+        <div class="auth-divider">Don't have an account? <span style="color:#4a9fd4;cursor:pointer;font-weight:600" onclick="switchAuthTab('register')">Create one</span></div>
+      </div>
+
+      <!-- REGISTER -->
+      <div class="auth-form" id="registerForm">
+        <div class="auth-error" id="regErr"></div>
+        <div class="auth-success" id="regSuccess"></div>
+        <div class="form-row">
+          <div class="form-group"><label>Full Name *</label><input type="text" id="regName" placeholder="Your full name"/></div>
+          <div class="form-group"><label>Company</label><input type="text" id="regCompany" placeholder="Company name"/></div>
+        </div>
+        <div class="form-group"><label>Email Address *</label><input type="email" id="regEmail" placeholder="your@email.com"/></div>
+        <div class="form-group"><label>Phone Number *</label><input type="tel" id="regPhone" placeholder="+962 xx xxx xxxx"/></div>
+        <div class="form-row">
+          <div class="form-group"><label>Password *</label><input type="password" id="regPass" placeholder="Min. 6 characters"/></div>
+          <div class="form-group"><label>Confirm Password *</label><input type="password" id="regPass2" placeholder="Repeat password"/></div>
+        </div>
+        <button class="btn-primary" style="width:100%;padding:.75rem;border:none;border-radius:5px;font-size:.95rem;font-weight:800;cursor:pointer;margin-top:.5rem" onclick="doClientRegister()">Create Account →</button>
+        <div class="auth-divider">Already have an account? <span style="color:#4a9fd4;cursor:pointer;font-weight:600" onclick="switchAuthTab('login')">Sign in</span></div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD VIEW -->
+    <div id="dashView" style="display:none">
+      <div class="dash-header">
+        <div class="dash-welcome"><strong id="dashName"></strong><br><span id="dashCompany"></span></div>
+        <div class="dash-actions">
+          <button class="ab-btn" onclick="openNewProjectModal()" style="border-color:#4a9fd4;color:#4a9fd4">🏗 New Project</button>
+        </div>
+      </div>
+      <div class="projects-grid" id="projectsGrid"></div>
+      <div class="no-projects" id="noProjects" style="display:none">
+        <div class="np-icon">🏗</div>
+        <p id="noProjectsMsg">No projects yet. Create your first project!</p>
+      </div>
+    </div>
+
+    <!-- PROJECT DETAIL VIEW -->
+    <div id="projDetailView" style="display:none">
+      <div class="proj-detail-head">
+        <button class="back-btn" onclick="showDashboard()">← <span id="backLabel">Back to Projects</span></button>
+        <div style="flex:1">
+          <h3 id="detailProjName" style="font-size:1.3rem;font-weight:800"></h3>
+          <span id="detailProjStatus" class="proj-status"></span>
+        </div>
+        <button class="ab-btn" onclick="editCurrentProject()" style="border-color:var(--accent);color:var(--accent)">✏️ Edit</button>
+      </div>
+      <div class="proj-detail-info" id="projDetailInfo"></div>
+      <h4 style="font-size:.8rem;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:1rem" id="reqsLabel">Price Requests</h4>
+      <div class="req-list" id="projReqList"></div>
+      <div class="no-reqs" id="noProjReqs" style="display:none" id="noReqsMsg">No requests linked to this project yet.</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- PROJECT MODAL -->
+<div class="modal-bg" id="projModal">
+  <div class="modal proj-modal">
+    <button class="modal-close" onclick="closeProjModal()">✕</button>
+    <h3 id="projModalTitle">NEW PROJECT</h3>
+    <input type="hidden" id="editProjId"/>
+    <div class="form-group"><label>Project Name *</label><input type="text" id="fProjName" placeholder="e.g. Villa in Abdoun"/></div>
+    <div class="form-group"><label>Description</label><textarea id="fProjDesc" placeholder="Brief description of the project..."></textarea></div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Status</label>
+        <select id="fProjStatus">
+          <option value="active">Active</option>
+          <option value="completed">Completed</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Project Type</label>
+        <select id="fProjType">
+          <option value="Residential">Residential</option>
+          <option value="Commercial">Commercial</option>
+          <option value="Industrial">Industrial</option>
+          <option value="Infrastructure">Infrastructure</option>
+          <option value="Renovation">Renovation</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group"><label>Project Address</label><input type="text" id="fProjAddress" placeholder="Enter address or use GPS below"/></div>
+    <button class="loc-btn" id="projLocBtn" type="button" onclick="getProjLocation()" style="margin-top:.25rem">
+      📍 <span id="projLocBtnText">Use My Current Location</span>
+    </button>
+    <div class="loc-result" id="projLocResult">
+      <strong id="projLocAddress"></strong>
+      <span id="projLocCoords"></span>
+    </div>
+    <input type="hidden" id="fProjLat"/>
+    <input type="hidden" id="fProjLng"/>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeProjModal()">Cancel</button>
+      <button class="btn-primary" onclick="saveProject()">Save Project</button>
+    </div>
+  </div>
+</div>
+
+<!-- SUBMISSIONS PANEL -->
+<div class="sub-panel" id="subPanel">
+  <div class="sub-panel-head">
+    <h2 id="subPanelTitle">📋 SUBMISSIONS</h2>
+    <div class="sub-head-right">
+      <div class="sub-stat"><strong id="subTotalCount">0</strong> <span id="subTotalLabel">Total</span></div>
+      <div class="sub-stat"><strong id="subPendingCount">0</strong> <span id="subPendingLabel">Pending</span></div>
+      <div class="sub-stat"><strong id="subHandledCount">0</strong> <span id="subHandledLabel">Handled</span></div>
+      <button class="ab-btn" onclick="exportCSV()" style="border-color:#4a9fd4;color:#4a9fd4">📤 Export CSV</button>
+      <button class="ab-btn danger" onclick="closeSubmissionsPanel()">✕ Close</button>
+    </div>
+  </div>
+  <div class="sub-body" id="subBody">
+    <div class="sub-empty" id="subEmpty">
+      <div class="se-icon">📭</div>
+      <p id="subEmptyMsg">No submissions yet</p>
+    </div>
+    <div class="sub-table-wrap" id="subTableWrap" style="display:none">
+      <table class="sub-table">
+        <thead>
+          <tr>
+            <th id="th-date">Date & Time</th>
+            <th id="th-project">Project</th>
+            <th id="th-name">Name</th>
+            <th id="th-phone">Phone</th>
+            <th id="th-email">Email</th>
+            <th id="th-company">Company</th>
+            <th id="th-items">Items Requested</th>
+            <th id="th-location">Location</th>
+            <th id="th-notes">Notes</th>
+            <th id="th-status">Status</th>
+            <th id="th-actions">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="subTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ══════════════════ DATA ══════════════════ */
+let CATEGORIES = [
+  /* ── STORE ── */
+  {id:'foundation',icon:'🏗',parent:'store',en:{name:'Foundation',sub:'Structural & civil works'},ar:{name:'الأساسات والبناء',sub:'أعمال هيكلية ومدنية'},items:[
+    {id:'I00007',icon:'🔩',en:{name:'Steel Rebar',desc:'Structural deformed steel bars',img:'https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=400&q=80'},ar:{name:'حديد تسليح',desc:'قضبان حديد مشرشرة هيكلية'},stock:0},
+    {id:'I00009',icon:'🪣',en:{name:'Cement',desc:'Portland cement, standard grade',img:'https://images.unsplash.com/photo-1590496793929-36417d3117de?w=400&q=80'},ar:{name:'الإسمنت',desc:'إسمنت بورتلاند، درجة قياسية'},stock:0},
+    {id:'I00010',icon:'⛰️',en:{name:'Sand, Gravel & Fill',desc:'River sand, crushed gravel and backfill',img:'https://images.unsplash.com/photo-1581094651181-35942459ef62?w=400&q=80'},ar:{name:'رمل + حصمة + طمم',desc:'رمل نهري وحصمة مكسورة وطمم'},stock:0},
+    {id:'I00011',icon:'🧱',en:{name:'Hollow Blocks',desc:'Standard concrete hollow blocks',img:'https://images.unsplash.com/photo-1530268729831-4b0b9e170218?w=400&q=80'},ar:{name:'الطوب',desc:'طوب خرساني مجوف قياسي'},stock:0},
+    {id:'I00012',icon:'🪨',en:{name:'Stone',desc:'Dressed & faced construction stone',img:'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=400&q=80'},ar:{name:'الحجر',desc:'حجر بناء ومواجهة'},stock:0},
+    {id:'I00008',icon:'🔗',en:{name:'Binding Wire',desc:'Soft annealed tying wire for rebar',img:'https://images.unsplash.com/photo-1621905252507-b35492cc74b4?w=400&q=80'},ar:{name:'أسلاك تربيط',desc:'أسلاك ربط ناعمة لحديد التسليح'},stock:0},
+    {id:'I00022',icon:'🛤️',en:{name:'Base Course',desc:'Compacted granular sub-base material',img:'https://images.unsplash.com/photo-1515162816999-a0c47dc192f7?w=400&q=80'},ar:{name:'بيس كورس',desc:'طبقة أساس حبيبية مضغوطة'},stock:0},
+    {id:'I00023',icon:'🟥',en:{name:'Red Nylon Sheet',desc:'Damp-proof polythene membrane',img:'https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=400&q=80'},ar:{name:'نايلون أحمر',desc:'غشاء بولي إيثيلين عازل للرطوبة'},stock:0},
+    {id:'I00029',icon:'🏗️',en:{name:'Construction Materials',desc:'General supply of building materials',img:'https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=400&q=80'},ar:{name:'مواد البناء',desc:'إمداد عام بمواد البناء'},stock:0},
+    {id:'I00031',icon:'🚛',en:{name:'Ready-Mix Concrete',desc:'Batched concrete mix, various grades',img:'https://images.unsplash.com/photo-1565008576549-57569a49371d?w=400&q=80'},ar:{name:'الباطون',desc:'خرسانة جاهزة، مختلف الدرجات'},stock:0},
+  ]},
+  {id:'electrical',icon:'⚡',parent:'store',en:{name:'Electrical',sub:'Wiring, power & lighting'},ar:{name:'الكهرباء',sub:'أسلاك وطاقة وإضاءة'},items:[
+    {id:'I00018',icon:'⚡',en:{name:'Electrical Supplies',desc:'Switches, outlets, conduits and accessories',img:'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&q=80'},ar:{name:'لوازم الكهرباء',desc:'مفاتيح وبرايز وأنابيب وملحقات'},stock:0},
+    {id:'I00097',icon:'🔌',en:{name:'Electrical Cable',desc:'Power cables, various cross-sections',img:'https://images.unsplash.com/photo-1601597111158-2fceff292cdc?w=400&q=80'},ar:{name:'كيبل كهرباء',desc:'كابلات كهربائية بمقاطع متعددة'},stock:0},
+    {id:'I00096',icon:'💡',en:{name:'Spot Lights',desc:'Recessed & surface-mount spot lighting',img:'https://images.unsplash.com/photo-1565814329452-e1efa11c5b89?w=400&q=80'},ar:{name:'سبوت',desc:'إضاءة سبوت غاطسة وبارزة'},stock:0},
+  ]},
+  {id:'mechanical',icon:'🔧',parent:'store',en:{name:'Mechanical & Sanitary',sub:'Plumbing, HVAC & sanitary fixtures'},ar:{name:'الميكانيكا والصحي',sub:'سباكة وتكييف ومعدات صحية'},items:[
+    {id:'I00098',icon:'🚿',en:{name:'Shower Mixer',desc:'Thermostatic shower mixer valve',img:'https://images.unsplash.com/photo-1620626011761-996317702149?w=400&q=80'},ar:{name:'خلاط شاور',desc:'صنبور شاور ثرموستاتي'},stock:0},
+    {id:'I00099',icon:'🚰',en:{name:'Basin Mixer',desc:'Single-lever basin mixer tap',img:'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?w=400&q=80'},ar:{name:'خلاط مغسلة',desc:'خلاط حوض أحادي الذراع'},stock:0},
+    {id:'I00100',icon:'🚽',en:{name:'WC Toilet Suite',desc:'Close-coupled ceramic toilet suite',img:'https://images.unsplash.com/photo-1552321554-5fefe8c9ef14?w=400&q=80'},ar:{name:'مرحاض',desc:'طقم مرحاض سيراميك'},stock:0},
+    {id:'I00101',icon:'🚰',en:{name:'Corian Basins',desc:'Solid surface countertop wash basins',img:'https://images.unsplash.com/photo-1507652313519-d4e9174996dd?w=400&q=80'},ar:{name:'مغاسل كورين',desc:'أحواض غسيل سطح صلب كورين'},stock:0},
+    {id:'I00104',icon:'🛁',en:{name:'Sanitary Sets & Accessories',desc:'Towel rails, toilet roll holders, accessories',img:'https://images.unsplash.com/photo-1600566752355-35792bedcfea?w=400&q=80'},ar:{name:'أطقم ومستلزمات صحية',desc:'حلقات مناشف وحاملات وملحقات صحية'},stock:0},
+    {id:'I00103',icon:'❄️',en:{name:'Air Conditioning Units',desc:'Split & ducted HVAC units, supply & install',img:'https://images.unsplash.com/photo-1585771724684-38269d6639fd?w=400&q=80'},ar:{name:'وحدات تكييف',desc:'وحدات تكييف سبليت ومركزي'},stock:0},
+  ]},
+  {id:'insulation',icon:'🧱',parent:'store',en:{name:'Insulation',sub:'Thermal, acoustic & waterproofing'},ar:{name:'العزل',sub:'عزل حراري وصوتي ومائي'},items:[
+    {id:'I00040',icon:'🛡️',en:{name:'Insulation Works',desc:'Thermal, acoustic and waterproof insulation systems',img:'https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=400&q=80'},ar:{name:'أعمال العزل',desc:'أنظمة عزل حراري وصوتي ومائي'},stock:0},
+    {id:'I00043',icon:'🌡',en:{name:'Underfloor Heating',desc:'Electric & hydronic underfloor heating systems',img:'https://images.unsplash.com/photo-1615529328331-f8917597711f?w=400&q=80'},ar:{name:'تدفئة تحت البلاط',desc:'أنظمة تدفئة أرضية كهربائية ومائية'},stock:0},
+  ]},
+  {id:'tiling',icon:'🪟',parent:'store',en:{name:'Tiling & Stone',sub:'Tiles, marble, granite & adhesives'},ar:{name:'البلاط والحجر',sub:'بلاط ورخام وجرانيت ومواد تثبيت'},items:[
+    {id:'I00013',icon:'🪟',en:{name:'Marble, Tiles & Ceramics',desc:'Full range of marble, floor tiles and wall ceramics',img:'https://images.unsplash.com/photo-1600607687644-aac4c3eac7f4?w=400&q=80'},ar:{name:'الرخام والبلاط والسيراميك',desc:'تشكيلة كاملة من الرخام والبلاط والسيراميك'},stock:0},
+    {id:'I00073',icon:'🟤',en:{name:'Honed Limestone Brown',desc:'Honed limestone slab',img:'https://images.unsplash.com/photo-1533090481720-856c6e3c1fdc?w=400&q=80'},ar:{name:'Honed Limestone Brown',desc:'ألواح حجر كلسي مصقول'},stock:1853.38},
+    {id:'I00074',icon:'🟡',en:{name:'Travertine Giallo',desc:'Golden travertine stone',img:'https://images.unsplash.com/photo-1615971677499-5467cbab01c0?w=400&q=80'},ar:{name:'Travertine Giallo',desc:'حجر ترافرتين ذهبي'},stock:564.57},
+    {id:'I00075',icon:'⚪',en:{name:'Marmo Striato',desc:'Striped marble',img:'https://images.unsplash.com/photo-1600607687644-aac4c3eac7f4?w=400&q=80'},ar:{name:'Marmo Striato',desc:'رخام مخطط'},stock:128.35},
+    {id:'I00076',icon:'🟦',en:{name:'Limestone Beige',desc:'Beige limestone',img:'https://images.unsplash.com/photo-1533090481720-856c6e3c1fdc?w=400&q=80'},ar:{name:'Limestone Beige',desc:'حجر كلسي بيج'},stock:2760.61},
+    {id:'I00077',icon:'🔶',en:{name:'Granite Rusty',desc:'Rusty granite slab',img:'https://images.unsplash.com/photo-1531834685032-c34bf0d84c77?w=400&q=80'},ar:{name:'Granite Rusty',desc:'جرانيت صدئ'},stock:210.03},
+    {id:'I00078',icon:'🟢',en:{name:'Granite Green',desc:'Green granite slab',img:'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&q=80'},ar:{name:'Granite Green',desc:'جرانيت أخضر'},stock:26.71},
+    {id:'I00079',icon:'⬛',en:{name:'Granite Blast',desc:'Blasted granite surface',img:'https://images.unsplash.com/photo-1616627577385-7c8b8b7a2e7c?w=400&q=80'},ar:{name:'Granite Blast',desc:'جرانيت مفجر'},stock:27.70},
+    {id:'I00080',icon:'🌸',en:{name:'Granite Rosa',desc:'Pink granite slab',img:'https://images.unsplash.com/photo-1615971677499-5467cbab01c0?w=400&q=80'},ar:{name:'Granite Rosa',desc:'جرانيت وردي'},stock:27.70},
+    {id:'I00081',icon:'🟫',en:{name:'Granite Brown',desc:'Brown granite slab',img:'https://images.unsplash.com/photo-1531834685032-c34bf0d84c77?w=400&q=80'},ar:{name:'Granite Brown',desc:'جرانيت بني'},stock:65.95},
+  ]},
+  {id:'finishing',icon:'🎨',parent:'store',en:{name:'Finishing',sub:'Paints, plaster, doors & décor'},ar:{name:'التشطيب',sub:'دهانات وجبسوم وأبواب وديكور'},items:[
+    {id:'I00017',icon:'🚪',en:{name:'Wooden Doors',desc:'Solid wood & HDF interior door sets',img:'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&q=80'},ar:{name:'أبواب خشبية',desc:'أطقم أبواب داخلية خشب صلب وHDF'},stock:0},
+    {id:'I00041',icon:'🔐',en:{name:'Steel Doors',desc:'Security & fire-rated steel door sets',img:'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&q=80'},ar:{name:'أبواب الحديد',desc:'أطقم أبواب فولاذية أمان ومقاومة للحريق'},stock:0},
+    {id:'I00035',icon:'🪟',en:{name:'Aluminium & Abajourat',desc:'Aluminium windows, frames and louvre shutters',img:'https://images.unsplash.com/photo-1604871000636-074fa5117945?w=400&q=80'},ar:{name:'الألمنيوم والأباجورات',desc:'نوافذ ألمنيوم وإطارات وشترات'},stock:0},
+    {id:'I00039',icon:'📦',en:{name:'Abajourat Box',desc:'Built-in roller shutter housing box',img:'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&q=80'},ar:{name:'صندوق الأباجورات',desc:'صندوق مدمج لستارة الشاتر'},stock:0},
+    {id:'I00052',icon:'🔍',en:{name:'Securit Glass',desc:'Tempered & laminated safety glazing',img:'https://images.unsplash.com/photo-1497366216548-37526070297c?w=400&q=80'},ar:{name:'سيكوريت',desc:'زجاج مقسّى وطبقات أمان'},stock:0},
+    {id:'I00102',icon:'🍳',en:{name:'Kitchen Cabinets',desc:'Fitted kitchen units and worktops',img:'https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=400&q=80'},ar:{name:'مطابخ',desc:'وحدات مطبخ مدمجة وأسطح عمل'},stock:0},
+    {id:'I00042',icon:'⚙️',en:{name:'Ironworks / Metalwork',desc:'Custom metal fabrication & railings',img:'https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=400&q=80'},ar:{name:'أعمال حدادة',desc:'تصنيع معدني مخصص ودرابزين'},stock:0},
+    {id:'I00016',icon:'⬜',en:{name:'Gypsum Board (Drywall)',desc:'Plasterboard ceiling & partition systems',img:'https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=400&q=80'},ar:{name:'الجبسوم بورد',desc:'أنظمة أسقف وجدران جبسية'},stock:0},
+  ]},
+  {id:'landscaping',icon:'🌿',parent:'store',en:{name:'Landscaping & External',sub:'Gardens, entrance & external works'},ar:{name:'التنسيق والأعمال الخارجية',sub:'حدائق ومداخل وأعمال خارجية'},items:[
+    {id:'I00084',icon:'🌳',en:{name:'Landscaping & Trees',desc:'Garden landscaping, planting and trees',img:'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&q=80'},ar:{name:'أعمال زراعية وأشجار',desc:'تنسيق الحدائق والزراعة والأشجار'},stock:0},
+    {id:'I00053',icon:'🌿',en:{name:'Entrance Landscaping & Woodwork',desc:'Main entrance planting and timber cladding',img:'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&q=80'},ar:{name:'المدخل زراعة وأعمال خشبية',desc:'زراعة وكسوة خشبية لمدخل المشروع'},stock:0},
+  ]},
+  /* ── SERVICES ── */
+  {id:'construction-services',icon:'🏗',parent:'service',en:{name:'Construction Services',sub:'Structural works & contractors'},ar:{name:'خدمات البناء',sub:'أعمال هيكلية ومقاولون'},items:[
+    {id:'I00030',icon:'🏗',en:{name:'Construction Works',desc:'Structural masonry and building works',img:'https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=400&q=80'},ar:{name:'أعمال البناء',desc:'أعمال بناء وبنية تحتية'},stock:0},
+    {id:'I00026',icon:'👷',en:{name:'Structural Contractor',desc:'Main structure & concrete contractor',img:'https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=400&q=80'},ar:{name:'مقاول العظم',desc:'مقاول الهيكل الإنشائي والخرسانة'},stock:0},
+    {id:'I00032',icon:'🚛',en:{name:'Concrete Transport',desc:'Concrete mixer truck delivery service',img:'https://images.unsplash.com/photo-1565008576549-57569a49371d?w=400&q=80'},ar:{name:'نقل الباطون',desc:'خدمة توصيل بشاحنة خلاطة'},stock:0},
+    {id:'I00034',icon:'🚚',en:{name:'Block Transport',desc:'Delivery of hollow blocks to site',img:'https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=400&q=80'},ar:{name:'نقل الطوب',desc:'توصيل الطوب إلى الموقع'},stock:0},
+    {id:'I00093',icon:'🦺',en:{name:'Foundation Contract',desc:'Specialist foundation sub-contractor',img:'https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=400&q=80'},ar:{name:'مقاولة تأسيس',desc:'مقاول باطن متخصص في التأسيس'},stock:0},
+  ]},
+  {id:'mep-services',icon:'🔧',parent:'service',en:{name:'MEP Services',sub:'Electrical, mechanical & plumbing works'},ar:{name:'خدمات الكهروميكانيكية',sub:'أعمال كهربائية وميكانيكية وصحية'},items:[
+    {id:'I00028',icon:'⚡',en:{name:'Electrical Rough-in & Contract',desc:'Complete electrical rough-in and main contract',img:'https://images.unsplash.com/photo-1601597111158-2fceff292cdc?w=400&q=80'},ar:{name:'تأسيس الكهرباء + عقد كهرباء',desc:'أعمال تأسيس كهرباء كاملة وعقد رئيسي'},stock:0},
+    {id:'I00036',icon:'🛗',en:{name:'Electric Elevator',desc:'Passenger elevator supply & installation',img:'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&q=80'},ar:{name:'المصعد الكهربائي',desc:'توريد وتركيب مصعد ركاب'},stock:0},
+    {id:'I00091',icon:'📹',en:{name:'Security Systems',desc:'CCTV cameras, access control & alarms',img:'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&q=80'},ar:{name:'أنظمة الحماية',desc:'كاميرات مراقبة وتحكم بالدخول والإنذار'},stock:0},
+    {id:'I00082',icon:'📡',en:{name:'Satellite System',desc:'Satellite dish and receiver installation',img:'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&q=80'},ar:{name:'ستالايت',desc:'تركيب طبق وجهاز استقبال قمر صناعي'},stock:0},
+    {id:'I00019',icon:'🚽',en:{name:'Sanitary Works & Fixtures',desc:'Full sanitary installation, bathrooms and drainage',img:'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&q=80'},ar:{name:'صرف صحي ومواد صحية وحمامات',desc:'تأسيس صحي كامل وحمامات ومجاري'},stock:0},
+    {id:'I00027',icon:'🪠',en:{name:'Sanitary Drainage Works',desc:'Underground drainage & sewer piping',img:'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&q=80'},ar:{name:'أعمال الصرف الصحي ميكانيك',desc:'أعمال صرف أرضية وأنابيب مجاري'},stock:0},
+    {id:'I00033',icon:'🔥',en:{name:'Gas Rough-in',desc:'Natural gas piping and installation',img:'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&q=80'},ar:{name:'تأسيس الغاز',desc:'أنابيب الغاز الطبيعي وتركيبها'},stock:0},
+    {id:'I00051',icon:'❄️',en:{name:'A/C Rough-in',desc:'Air conditioning ductwork & piping rough-in',img:'https://images.unsplash.com/photo-1585771724684-38269d6639fd?w=400&q=80'},ar:{name:'تأسيس مكيف',desc:'تأسيس مجاري وأنابيب التكييف'},stock:0},
+    {id:'I00050',icon:'💧',en:{name:'Project Water Supply',desc:'Temporary water connection for construction',img:'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&q=80'},ar:{name:'مياه للمشروع',desc:'توصيل مياه مؤقت لأغراض البناء'},stock:0},
+  ]},
+  {id:'finishing-services',icon:'🎨',parent:'service',en:{name:'Finishing Services',sub:'Painting, plastering & fit-out works'},ar:{name:'خدمات التشطيب',sub:'دهانات وقصارة وأعمال التشطيب'},items:[
+    {id:'I00014',icon:'🪣',en:{name:'Plastering (Qasara)',desc:'Internal & external cement plaster coats',img:'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&q=80'},ar:{name:'القصارة',desc:'طبقات بياض إسمنتي داخلي وخارجي'},stock:0},
+    {id:'I00038',icon:'🎨',en:{name:'Painting Works',desc:'Interior & exterior paint, all finishes',img:'https://images.unsplash.com/photo-1562259949-e8e7689d7828?w=400&q=80'},ar:{name:'أعمال الدهان',desc:'دهانات داخلية وخارجية بجميع التشطيبات'},stock:0},
+    {id:'I00037',icon:'⚫',en:{name:'Al-Kahleh Finish',desc:'Traditional dark stone-joint highlighting',img:'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=400&q=80'},ar:{name:'الكحلة',desc:'تشطيب تقليدي لإبراز فواصل الحجر'},stock:0},
+    {id:'I00054',icon:'🏠',en:{name:'Roof Tile Works',desc:'Clay & concrete roofing tile installation',img:'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&q=80'},ar:{name:'أعمال قرميد',desc:'تركيب قرميد فخاري وخرساني'},stock:0},
+    {id:'I00045',icon:'🖼',en:{name:'Decorations & Signage',desc:'Interior décor, wall art and signage',img:'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&q=80'},ar:{name:'ديكورات وإعلانات',desc:'ديكور داخلي ولوحات وإعلانات'},stock:0},
+    {id:'I00088',icon:'🦺',en:{name:'Finishing Contractor',desc:'Main finishing works contractor package',img:'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&q=80'},ar:{name:'مقاولة تشطيب',desc:'باقة مقاول أعمال التشطيب الرئيسي'},stock:0},
+    {id:'I00015',icon:'🪟',en:{name:'Tiling Works',desc:'Supply and installation of floor & wall tiles',img:'https://images.unsplash.com/photo-1600607687644-aac4c3eac7f4?w=400&q=80'},ar:{name:'أعمال البلاط',desc:'توريد وتركيب بلاط أرضيات وجدران'},stock:0},
+    {id:'I00072',icon:'✨',en:{name:'Tile Polishing',desc:'Floor polishing and restoration service',img:'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&q=80'},ar:{name:'جلي بلاط',desc:'خدمة جلي وتلميع الأرضيات'},stock:0},
+    {id:'I00089',icon:'🌟',en:{name:'Floor Polishing',desc:'Deep cleaning and polishing of marble & stone',img:'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&q=80'},ar:{name:'جلي البلاط',desc:'تنظيف عميق وتلميع الرخام والحجر'},stock:0},
+  ]},
+  {id:'siteworks',icon:'🚜',parent:'service',en:{name:'Site Works & Labour',sub:'Earthworks, equipment & logistics'},ar:{name:'أعمال الموقع والعمالة',sub:'أعمال ترابية ومعدات وخدمات'},items:[
+    {id:'I00001',icon:'🌍',en:{name:'Project Land',desc:'Site land acquisition and preparation',img:'https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=400&q=80'},ar:{name:'أرض المشروع',desc:'تملك الأرض وإعداد الموقع'},stock:0},
+    {id:'I00002',icon:'📐',en:{name:'Survey Works',desc:'Land surveying and setting-out works',img:'https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=400&q=80'},ar:{name:'أعمال مساحة',desc:'أعمال مساحة أرضية وتحديد مواقع'},stock:0},
+    {id:'I00005',icon:'⛏',en:{name:'Excavation',desc:'Machine excavation and earth removal',img:'https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=400&q=80'},ar:{name:'الحفر',desc:'حفر آلي وإزالة التربة'},stock:0},
+    {id:'I00006',icon:'🚜',en:{name:'Equipment Rental',desc:'Construction machinery hire',img:'https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=400&q=80'},ar:{name:'إيجار معدات',desc:'استئجار آليات ومعدات بناء'},stock:0},
+    {id:'I00020',icon:'🚛',en:{name:'Material Transport',desc:'Trucking of fill and construction materials',img:'https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=400&q=80'},ar:{name:'نقل مواد',desc:'نقل طمم ومواد بناء بالشاحنات'},stock:0},
+    {id:'I00021',icon:'👷',en:{name:'Daily Labour Wages',desc:'On-site daily-rate worker wages',img:'https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=400&q=80'},ar:{name:'أجور عمال مياومة',desc:'أجور عمال اليومية في الموقع'},stock:0},
+    {id:'I00025',icon:'⛽',en:{name:'Fuel',desc:'Diesel and petrol for site machinery',img:'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&q=80'},ar:{name:'محروقات',desc:'وقود ديزل وبنزين للآليات'},stock:0},
+    {id:'I00047',icon:'💥',en:{name:'Demolition',desc:'Controlled demolition and debris removal',img:'https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=400&q=80'},ar:{name:'الهدم',desc:'هدم منضبط وإزالة الحطام'},stock:0},
+    {id:'I00048',icon:'🚚',en:{name:'Equipment Transport',desc:'Mobilisation and haulage of site plant',img:'https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=400&q=80'},ar:{name:'نقل معدات بناء',desc:'تعبئة ونقل آليات الموقع'},stock:0},
+    {id:'I00044',icon:'🔭',en:{name:'Engineering Supervision & Design',desc:'Site supervision and architectural design fees',img:'https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=400&q=80'},ar:{name:'إشراف وتصميم هندسي',desc:'رسوم إشراف موقع وتصميم معماري'},stock:0},
+    {id:'I00046',icon:'🗂️',en:{name:'Engineering Drawings',desc:'Architectural & structural drawing set',img:'https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=400&q=80'},ar:{name:'مخططات هندسية',desc:'مجموعة مخططات معمارية وإنشائية'},stock:0},
+    {id:'I00049',icon:'💰',en:{name:'Gratuities',desc:'Site crew tips and incentive payments',img:'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&q=80'},ar:{name:'اكراميات',desc:'مكافآت وحوافز طاقم الموقع'},stock:0},
+    {id:'I00024',icon:'🗃️',en:{name:'Miscellaneous',desc:'Sundry site costs and incidentals',img:'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&q=80'},ar:{name:'متفرقة',desc:'تكاليف موقع متنوعة وطارئة'},stock:0},
+    {id:'I00056',icon:'📦',en:{name:'Consumables',desc:'Site consumable materials and supplies',img:'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&q=80'},ar:{name:'مواد مستهلكة',desc:'مواد ومستلزمات موقع مستهلكة'},stock:0},
+  ]},
+  {id:'office',icon:'💼',parent:'service',en:{name:'Office & Equipment',sub:'Tech, printing & admin tools'},ar:{name:'المكتب والمعدات',sub:'تقنية وطباعة وأدوات إدارية'},items:[
+    {id:'I00066',icon:'💻',en:{name:'Laptop',desc:'Site / office laptop computer',img:'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=400&q=80'},ar:{name:'حاسوب محمول',desc:'حاسوب محمول للموقع أو المكتب'},stock:0},
+    {id:'I00083',icon:'🖨',en:{name:'Xerox Printer 3345/3335',desc:'Xerox multifunction laser printer',img:'https://images.unsplash.com/photo-1612815154858-60aa4c59eaa6?w=400&q=80'},ar:{name:'طابعة Xerox 3345/3335',desc:'طابعة ليزر متعددة الوظائف Xerox'},stock:0},
+    {id:'I00087',icon:'🖨',en:{name:'Brother Printer 2700',desc:'Brother compact laser printer',img:'https://images.unsplash.com/photo-1612815154858-60aa4c59eaa6?w=400&q=80'},ar:{name:'طابعة Brother 2700',desc:'طابعة Brother ليزر مدمجة'},stock:0},
+    {id:'I00070',icon:'🎨',en:{name:'Toner – Brother Printer',desc:'Compatible toner cartridge for Brother',img:'https://images.unsplash.com/photo-1612815154858-60aa4c59eaa6?w=400&q=80'},ar:{name:'حبر طابعة Brother',desc:'خرطوشة حبر متوافقة لطابعة Brother'},stock:0},
+    {id:'I00086',icon:'💾',en:{name:'SAP – Other Company',desc:'SAP ERP licence / services',img:'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&q=80'},ar:{name:'SAP – شركة أخرى',desc:'رخصة SAP ERP أو خدمات'},stock:0},
+    {id:'I00094',icon:'👆',en:{name:'Employee Fingerprint System',desc:'Biometric time & attendance device',img:'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&q=80'},ar:{name:'بصمة موظفين',desc:'جهاز حضور وانصراف بصمة بيومترية'},stock:0},
+    {id:'I00095',icon:'🖨',en:{name:'Printing Works',desc:'Large-format & offset printing services',img:'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&q=80'},ar:{name:'أعمال طباعة',desc:'خدمات طباعة كبيرة الحجم وأوفست'},stock:0},
+    {id:'I00092',icon:'📷',en:{name:'Photography',desc:'Construction progress & architectural photography',img:'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&q=80'},ar:{name:'تصوير فوتوغرافي',desc:'تصوير مراحل البناء والتصوير المعماري'},stock:0},
+  ]},
+  {id:'apartments',icon:'🏢',parent:'service',en:{name:'Apartment Units',sub:'Individual unit fit-out items'},ar:{name:'الوحدات السكنية',sub:'بنود تجهيز الوحدات'},items:[
+    {id:'I00057',icon:'🏠',en:{name:'Unit B1-Left (Basement)',desc:'Apartment – Basement floor, left unit',img:'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&q=80'},ar:{name:'شقة تسوية يسار (B1)',desc:'شقة – طابق تسوية، وحدة يسار'},stock:0},
+    {id:'I00058',icon:'🏠',en:{name:'Unit GF-Right (Ground)',desc:'Apartment – Ground floor, right unit',img:'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&q=80'},ar:{name:'شقة أرضي يمين (GF)',desc:'شقة – طابق أرضي، وحدة يمين'},stock:0},
+    {id:'I00059',icon:'🏠',en:{name:'Unit GF-Left (Ground)',desc:'Apartment – Ground floor, left unit',img:'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&q=80'},ar:{name:'شقة أرضي يسار (GF)',desc:'شقة – طابق أرضي، وحدة يسار'},stock:0},
+    {id:'I00060',icon:'🏠',en:{name:'Unit 1F-Right (1st Floor)',desc:'Apartment – 1st floor, right unit',img:'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&q=80'},ar:{name:'شقة أول يمين (1F)',desc:'شقة – الطابق الأول، وحدة يمين'},stock:0},
+    {id:'I00061',icon:'🏠',en:{name:'Unit 1F-Left (1st Floor)',desc:'Apartment – 1st floor, left unit',img:'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&q=80'},ar:{name:'شقة أول يسار (1F)',desc:'شقة – الطابق الأول، وحدة يسار'},stock:0},
+    {id:'I00062',icon:'🏠',en:{name:'Unit 2F-Right (2nd Floor)',desc:'Apartment – 2nd floor, right unit',img:'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&q=80'},ar:{name:'شقة ثاني يمين (2F)',desc:'شقة – الطابق الثاني، وحدة يمين'},stock:0},
+    {id:'I00063',icon:'🏠',en:{name:'Unit 2F-Left (2nd Floor)',desc:'Apartment – 2nd floor, left unit',img:'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&q=80'},ar:{name:'شقة ثاني يسار (2F)',desc:'شقة – الطابق الثاني، وحدة يسار'},stock:0},
+    {id:'I00064',icon:'🏠',en:{name:'Unit 3F-Right (3rd Floor)',desc:'Apartment – 3rd floor, right unit',img:'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&q=80'},ar:{name:'شقة ثالث يمين (3F)',desc:'شقة – الطابق الثالث، وحدة يمين'},stock:0},
+    {id:'I00065',icon:'🏠',en:{name:'Unit 3F-Left (3rd Floor)',desc:'Apartment – 3rd floor, left unit',img:'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&q=80'},ar:{name:'شقة ثالث يسار (3F)',desc:'شقة – الطابق الثالث، وحدة يسار'},stock:0},
+  ]},
+];
+
+/* ══════════════════ STATE ══════════════════ */
+let lang='en', cart={}, isAdmin=false, activeParent='store';
+const activePills={store:'all-store', service:'all-service'};
+
+const STRINGS={
+  en:{logo:'<span>MFM</span>STORES',heroLabel:'Premium Construction Materials & Services',heroTitle:'MFM<br><em>STORES.</em>',heroDesc:'Everything you need from foundation to finishing — sourced from certified suppliers, delivered to your site.',s1:'Products',s2:'Categories',s3:'Certified',s4:'Support',cartLabel:'Cart',cartTitle:'Your Cart',totalLabel:'Total',checkoutBtn:'Request a Price Offer →',emptyMsg:'Your cart is empty',addBtn:'+ Add',addedBtn:'✔ Added',inStock:'In Stock',outStock:'Enquire',all:'All',store:'Store',service:'Services',footerNote:'All materials are certified & quality-tested.'},
+  ar:{logo:'<span>MFM</span>STORES',heroLabel:'مواد بناء وخدمات عالية الجودة',heroTitle:'MFM<br><em>STORES.</em>',heroDesc:'كل ما تحتاجه من الأساس حتى التشطيب — من موردين معتمدين، يصل مباشرة إلى موقعك.',s1:'منتج',s2:'تصنيف',s3:'معتمد',s4:'دعم',cartLabel:'السلة',cartTitle:'سلة التسوق',totalLabel:'الإجمالي',checkoutBtn:'طلب عرض سعر →',emptyMsg:'سلتك فارغة',addBtn:'+ إضافة',addedBtn:'✔ أضيف',inStock:'متوفر',outStock:'استفسار',all:'الكل',store:'المتجر',service:'الخدمات',footerNote:'جميع المواد معتمدة ومختبرة.'}
+};
+
+/* ══════════════════ AUTH ══════════════════ */
+const ADMIN_USER='admin', ADMIN_PASS='mfmstores2025';
+function handleAdminToggle(){ if(isAdmin){adminLogout();return;} document.getElementById('loginModal').classList.add('open'); setTimeout(()=>document.getElementById('loginUser').focus(),100); }
+function closeLoginModal(){ document.getElementById('loginModal').classList.remove('open'); document.getElementById('loginError').classList.remove('show'); }
+function doLogin(){
+  if(document.getElementById('loginUser').value.trim()===ADMIN_USER && document.getElementById('loginPass').value===ADMIN_PASS){
+    isAdmin=true; closeLoginModal();
+    document.getElementById('adminBar').classList.add('visible');
+    document.getElementById('adminToggleBtn').classList.add('active');
+    document.getElementById('adminToggleBtn').textContent='⚙ Admin ✓';
+    document.body.classList.add('admin-mode');
+    buildAll(); showToast('Admin mode activated');
+  } else { document.getElementById('loginError').classList.add('show'); document.getElementById('loginPass').value=''; document.getElementById('loginPass').focus(); }
+}
+function adminLogout(){
+  isAdmin=false;
+  document.getElementById('adminBar').classList.remove('visible');
+  document.getElementById('adminToggleBtn').classList.remove('active');
+  document.getElementById('adminToggleBtn').textContent='⚙ Admin';
+  document.body.classList.remove('admin-mode');
+  buildAll(); showToast('Logged out');
+}
+
+/* ══════════════════ PARENT SWITCH ══════════════════ */
+function switchParent(p){
+  activeParent=p;
+  ['store','service'].forEach(x=>{
+    document.getElementById('tab-'+x).className='parent-tab'+(x===p?' active-'+x:'');
+    document.getElementById('nav-'+x).classList.toggle('visible',x===p);
+    document.getElementById('psec-'+x).classList.toggle('visible',x===p);
+  });
+}
+
+/* ══════════════════ BUILD UI ══════════════════ */
+function buildAll(){ buildNav(); buildSections(); renderProducts(); updateStats(); }
+
+function buildNav(){
+  const s=STRINGS[lang];
+  document.getElementById('tab-store-label').textContent=s.store;
+  document.getElementById('tab-service-label').textContent=s.service;
+  ['store','service'].forEach(p=>{
+    const cats=CATEGORIES.filter(c=>c.parent===p);
+    const nav=document.getElementById('catNav-'+p);
+    const activeClass='active-'+p;
+    nav.innerHTML=`<button class="cat-pill ${activePills[p]==='all-'+p?activeClass:''}" onclick="showCat('all-${p}','${p}',this)">${s.all}</button>`
+      +cats.map(c=>`<button class="cat-pill ${activePills[p]===c.id?activeClass:''}" onclick="showCat('${c.id}','${p}',this)">${c.icon} ${c[lang].name}</button>`).join('');
+    // update counts
+    const total=cats.reduce((a,c)=>a+c.items.length,0);
+    document.getElementById('tab-'+p+'-count').textContent=total;
+  });
+}
+
+function buildSections(){
+  ['store','service'].forEach(p=>{
+    const cats=CATEGORIES.filter(c=>c.parent===p);
+    document.getElementById('mainContent-'+p).innerHTML=cats.map(c=>`
+      <div class="category-section visible" id="sec-${c.id}">
+        <div class="section-head">
+          <div class="section-head-left">
+            <h2><span class="cat-icon">${c.icon} </span>${c[lang].name}</h2>
+            <small>${c[lang].sub}</small>
+          </div>
+          <div class="section-head-actions">
+            <button class="sh-btn" onclick="openAddItemModal('${c.id}')">➕ Add Item</button>
+            <button class="sh-btn" onclick="openEditCatModal('${c.id}')">✏️ Edit</button>
+            <button class="sh-btn del" onclick="confirmDeleteCat('${c.id}')">🗑 Delete</button>
+          </div>
+        </div>
+        <div class="products-grid" id="grid-${c.id}"></div>
+      </div>`).join('');
+  });
+}
+
+function renderProducts(){
+  const s=STRINGS[lang];
+  CATEGORIES.forEach(c=>{
+    const grid=document.getElementById('grid-'+c.id); if(!grid)return;
+    grid.innerHTML=c.items.map(p=>{
+      const l=p[lang]; const inCart=cart[p.id]||0;
+      const hasStock=p.stock>0;
+      const stockLabel=hasStock?`${p.stock.toLocaleString()} m² — ${s.inStock}`:s.outStock;
+      const stockClass=hasStock?'in-stock':'out-stock';
+      const imgHtml=p.img?`<img src="${p.img}" alt="${l.name}" style="width:100%;height:100%;object-fit:cover;display:block;">`:`<span style="font-size:3rem">${p.icon}</span>`;
+      return`<div class="product-card">
+        <div class="card-img" style="overflow:hidden;padding:0">${imgHtml}<div class="card-id">${p.id}</div></div>
+        <div class="card-body"><h3>${l.name}</h3><p>${l.desc}</p></div>
+        <div class="card-footer">
+          <span class="stock-badge ${stockClass}">${stockLabel}</span>
+          <button class="add-btn ${inCart>0?'added':''}" onclick="addToCart('${p.id}')">${inCart>0?s.addedBtn:s.addBtn}</button>
+        </div>
+        <div class="card-admin-overlay">
+          <button class="cao-btn" onclick="openEditItemModal('${p.id}')">✏️ Edit</button>
+          <button class="cao-btn" onclick="openMoveModal('${p.id}')">🔀 Move</button>
+          <button class="cao-btn red" onclick="confirmDeleteItem('${p.id}')">🗑 Delete</button>
+        </div>
+      </div>`;
+    }).join('');
+  });
+}
+
+function updateStats(){
+  const total=CATEGORIES.reduce((a,c)=>a+c.items.length,0);
+  document.getElementById('itemCountStat').textContent=total+'+';
+  document.getElementById('catCountStat').textContent=CATEGORIES.length;
+}
+
+function showCat(catId, parent, btn){
+  activePills[parent]=catId;
+  const activeClass='active-'+parent;
+  document.querySelectorAll(`#catNav-${parent} .cat-pill`).forEach(p=>{p.classList.remove('active-store','active-service');});
+  btn.classList.add(activeClass);
+  CATEGORIES.filter(c=>c.parent===parent).forEach(c=>{
+    const sec=document.getElementById('sec-'+c.id); if(!sec)return;
+    sec.classList.toggle('visible', catId==='all-'+parent || c.id===catId);
+  });
+}
+
+/* ══════════════════ CART ══════════════════ */
+function findProduct(id){ for(const c of CATEGORIES){const p=c.items.find(x=>x.id===id);if(p)return p;} }
+function findCategory(id){ return CATEGORIES.find(c=>c.id===id); }
+function addToCart(id){ cart[id]=(cart[id]||0)+1; updateCartUI(); const p=findProduct(id); showToast(lang==='en'?`${p[lang].name} added!`:`تمت إضافة ${p[lang].name}!`); renderProducts(); }
+function changeQty(id,delta){ cart[id]=(cart[id]||0)+delta; if(cart[id]<=0)delete cart[id]; updateCartUI(); renderProducts(); }
+function updateCartUI(){
+  const count=Object.values(cart).reduce((a,b)=>a+b,0);
+  document.getElementById('cartCount').textContent=count;
+  const s=STRINGS[lang]; const el=document.getElementById('cartItems'); const ids=Object.keys(cart);
+  if(!ids.length){ el.innerHTML=`<div class="empty-cart"><div class="ec-icon">🛒</div><p>${s.emptyMsg}</p></div>`; document.getElementById('cartTotal').textContent='—'; return; }
+  el.innerHTML=ids.map(id=>{ const p=findProduct(id); if(!p)return''; const qty=cart[id];
+    return`<div class="cart-item"><div class="ci-icon">${p.icon}</div><div class="ci-info"><h4>${p[lang].name}</h4><span>${p.id}</span></div><div class="ci-controls"><button class="qty-btn" onclick="changeQty('${id}',-1)">−</button><span class="qty-val">${qty}</span><button class="qty-btn" onclick="changeQty('${id}',1)">+</button></div></div>`;
+  }).join('');
+  document.getElementById('cartTotal').textContent=`${Object.values(cart).reduce((a,b)=>a+b,0)} ${lang==='en'?'items':'بند'}`;
+}
+function toggleCart(){ document.getElementById('cartDrawer').classList.toggle('open'); document.getElementById('overlay').classList.toggle('open'); }
+
+/* ══════════════════ ITEM MODAL ══════════════════ */
+function populateCatSelect(selId, currentCatId){
+  document.getElementById(selId).innerHTML=CATEGORIES.map(c=>`<option value="${c.id}" ${c.id===currentCatId?'selected':''}>[${c.parent==='store'?'🏪 Store':'🛠 Service'}] ${c.icon} ${c.en.name}</option>`).join('');
+}
+function openAddItemModal(catId){ document.getElementById('itemModalTitle').textContent='ADD ITEM'; document.getElementById('editItemId').value=''; ['fItemId','fItemIcon','fNameEn','fNameAr','fDescEn','fDescAr','fItemImg'].forEach(id=>document.getElementById(id).value=''); document.getElementById('fStock').value='0'; populateCatSelect('fCatId',catId||CATEGORIES[0].id); document.getElementById('itemModal').classList.add('open'); }
+function openEditItemModal(itemId){ const p=findProduct(itemId); if(!p)return; const cat=CATEGORIES.find(c=>c.items.some(x=>x.id===itemId)); document.getElementById('itemModalTitle').textContent='EDIT ITEM'; document.getElementById('editItemId').value=itemId; document.getElementById('fItemId').value=p.id; document.getElementById('fItemIcon').value=p.icon; document.getElementById('fNameEn').value=p.en.name; document.getElementById('fNameAr').value=p.ar.name; document.getElementById('fDescEn').value=p.en.desc; document.getElementById('fDescAr').value=p.ar.desc; document.getElementById('fStock').value=p.stock; document.getElementById('fItemImg').value=p.img||''; populateCatSelect('fCatId',cat.id); document.getElementById('itemModal').classList.add('open'); }
+function closeItemModal(){ document.getElementById('itemModal').classList.remove('open'); }
+function saveItem(){ const editId=document.getElementById('editItemId').value; const newId=document.getElementById('fItemId').value.trim(); const icon=document.getElementById('fItemIcon').value.trim()||'📦'; const nameEn=document.getElementById('fNameEn').value.trim(); const nameAr=document.getElementById('fNameAr').value.trim(); const descEn=document.getElementById('fDescEn').value.trim(); const descAr=document.getElementById('fDescAr').value.trim(); const stock=parseFloat(document.getElementById('fStock').value)||0; const img=document.getElementById('fItemImg').value.trim(); const catId=document.getElementById('fCatId').value; if(!newId||!nameEn||!nameAr){showToast('Fill required fields','error');return;} const cat=findCategory(catId); if(!cat)return; if(editId){for(const c of CATEGORIES){const i=c.items.findIndex(x=>x.id===editId);if(i>-1){c.items.splice(i,1);break;}}} cat.items.push({id:newId,icon,en:{name:nameEn,desc:descEn},ar:{name:nameAr,desc:descAr},stock,img}); closeItemModal(); buildAll(); showToast(editId?'Item updated':'Item added'); }
+
+/* ══════════════════ CATEGORY MODAL ══════════════════ */
+function openAddCategoryModal(){ document.getElementById('catModalTitle').textContent='ADD CATEGORY'; document.getElementById('editCatId').value=''; ['fCatSlug','fCatIcon','fCatNameEn','fCatNameAr','fCatSubEn','fCatSubAr'].forEach(id=>document.getElementById(id).value=''); document.getElementById('fCatParent').value='store'; document.getElementById('catModal').classList.add('open'); }
+function openEditCatModal(catId){ const c=findCategory(catId); if(!c)return; document.getElementById('catModalTitle').textContent='EDIT CATEGORY'; document.getElementById('editCatId').value=catId; document.getElementById('fCatSlug').value=c.id; document.getElementById('fCatIcon').value=c.icon; document.getElementById('fCatNameEn').value=c.en.name; document.getElementById('fCatNameAr').value=c.ar.name; document.getElementById('fCatSubEn').value=c.en.sub; document.getElementById('fCatSubAr').value=c.ar.sub; document.getElementById('fCatParent').value=c.parent; document.getElementById('catModal').classList.add('open'); }
+function closeCatModal(){ document.getElementById('catModal').classList.remove('open'); }
+function saveCategory(){ const editId=document.getElementById('editCatId').value; const slug=document.getElementById('fCatSlug').value.trim().replace(/\s+/g,'-').toLowerCase(); const icon=document.getElementById('fCatIcon').value.trim()||'📁'; const nameEn=document.getElementById('fCatNameEn').value.trim(); const nameAr=document.getElementById('fCatNameAr').value.trim(); const subEn=document.getElementById('fCatSubEn').value.trim(); const subAr=document.getElementById('fCatSubAr').value.trim(); const parent=document.getElementById('fCatParent').value; if(!slug||!nameEn||!nameAr){showToast('Fill required fields','error');return;} if(editId){const c=findCategory(editId);if(c){c.id=slug;c.icon=icon;c.en={name:nameEn,sub:subEn};c.ar={name:nameAr,sub:subAr};c.parent=parent;}}else{if(findCategory(slug)){showToast('ID already exists','error');return;} CATEGORIES.push({id:slug,icon,parent,en:{name:nameEn,sub:subEn},ar:{name:nameAr,sub:subAr},items:[]});} closeCatModal(); buildAll(); showToast(editId?'Category updated':'Category added'); }
+
+/* ══════════════════ MOVE MODAL ══════════════════ */
+function openMoveModal(itemId){ const p=findProduct(itemId); if(!p)return; const cat=CATEGORIES.find(c=>c.items.some(x=>x.id===itemId)); document.getElementById('moveItemId').value=itemId; document.getElementById('moveItemLabel').textContent=`"${p.en.name}" (${itemId})`; populateCatSelect('fMoveCat',cat?cat.id:''); document.getElementById('moveModal').classList.add('open'); }
+function closeMoveModal(){ document.getElementById('moveModal').classList.remove('open'); }
+function doMoveItem(){ const itemId=document.getElementById('moveItemId').value; const toCatId=document.getElementById('fMoveCat').value; let item=null; for(const c of CATEGORIES){const i=c.items.findIndex(x=>x.id===itemId);if(i>-1){item=c.items.splice(i,1)[0];break;}} if(!item)return; const toCat=findCategory(toCatId); if(!toCat)return; toCat.items.push(item); closeMoveModal(); buildAll(); showToast(`Moved to ${toCat.en.name}`); }
+
+/* ══════════════════ CONFIRM ══════════════════ */
+let confirmCallback=null;
+function openConfirm(title,msg,okLabel,cb){ document.getElementById('confirmTitle').textContent=title; document.getElementById('confirmMsg').textContent=msg; document.getElementById('confirmOkBtn').textContent=okLabel||'Delete'; confirmCallback=cb; document.getElementById('confirmModal').classList.add('open'); }
+function closeConfirm(){ document.getElementById('confirmModal').classList.remove('open'); confirmCallback=null; }
+function doConfirm(){ if(confirmCallback)confirmCallback(); closeConfirm(); }
+function confirmDeleteItem(itemId){ const p=findProduct(itemId); openConfirm('DELETE ITEM',`Delete "${p?p.en.name:itemId}"? This cannot be undone.`,'Delete',()=>{ for(const c of CATEGORIES){const i=c.items.findIndex(x=>x.id===itemId);if(i>-1){c.items.splice(i,1);break;}} delete cart[itemId]; buildAll(); updateCartUI(); showToast('Item deleted'); }); }
+function confirmDeleteCat(catId){ const c=findCategory(catId); openConfirm('DELETE CATEGORY',`Delete "${c?c.en.name:catId}" and all ${c?c.items.length:0} items? Cannot be undone.`,'Delete All',()=>{ const idx=CATEGORIES.findIndex(x=>x.id===catId); if(idx>-1){CATEGORIES[idx].items.forEach(p=>delete cart[p.id]);CATEGORIES.splice(idx,1);} buildAll(); updateCartUI(); showToast('Category deleted'); }); }
+
+/* ══════════════════ TOAST ══════════════════ */
+function showToast(msg,type=''){ const t=document.getElementById('toast'); t.textContent=msg; t.className='toast'+(type?' '+type:''); t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2300); }
+
+/* ══════════════════ LANG ══════════════════ */
+function applyLang(){
+  const s=STRINGS[lang];
+  document.documentElement.lang=lang; document.documentElement.dir=lang==='ar'?'rtl':'ltr'; document.body.classList.toggle('rtl',lang==='ar');
+  document.getElementById('logoEl').innerHTML=s.logo;
+  document.getElementById('heroLabel').textContent=s.heroLabel;
+  document.getElementById('heroTitle').innerHTML=s.heroTitle;
+  document.getElementById('heroDesc').textContent=s.heroDesc;
+  document.getElementById('s1').textContent=s.s1; document.getElementById('s2').textContent=s.s2;
+  document.getElementById('s3').textContent=s.s3; document.getElementById('s4').textContent=s.s4;
+  document.getElementById('cartLabel').textContent=s.cartLabel;
+  document.getElementById('cartTitle').textContent=s.cartTitle;
+  document.getElementById('totalLabel').textContent=s.totalLabel;
+  document.getElementById('checkoutBtn').textContent=s.checkoutBtn;
+  document.getElementById('footerNote').textContent=s.footerNote;
+  buildAll(); updateCartUI();
+}
+function toggleLang(){ lang=lang==='en'?'ar':'en'; applyLang();
+updateSubBadge();
+updatePortalHeader();
+updateProjectSelect(); }
+
+
+
+/* ══════════════════ CLIENT PORTAL ══════════════════ */
+let CLIENTS = JSON.parse(localStorage.getItem('mfmstores_clients')||'[]');
+let PROJECTS = JSON.parse(localStorage.getItem('mfmstores_projects')||'[]');
+let currentClient = JSON.parse(localStorage.getItem('mfmstores_current_client')||'null');
+let currentDetailProjId = null;
+
+function saveClients(){ localStorage.setItem('mfmstores_clients', JSON.stringify(CLIENTS)); }
+function saveProjects(){ localStorage.setItem('mfmstores_projects', JSON.stringify(PROJECTS)); }
+function saveClientSession(){ localStorage.setItem('mfmstores_current_client', JSON.stringify(currentClient)); }
+
+function openPortal(){
+  document.getElementById('portalPanel').classList.add('open');
+  if(currentClient) showDashboard();
+  else showAuthView();
+}
+function closePortal(){ document.getElementById('portalPanel').classList.remove('open'); }
+
+function switchAuthTab(tab){
+  document.getElementById('loginTab').classList.toggle('active', tab==='login');
+  document.getElementById('registerTab').classList.toggle('active', tab==='register');
+  document.getElementById('loginForm').classList.toggle('active', tab==='login');
+  document.getElementById('registerForm').classList.toggle('active', tab==='register');
+  document.getElementById('loginErr').classList.remove('show');
+  document.getElementById('regErr').classList.remove('show');
+}
+
+function doClientRegister(){
+  const name=document.getElementById('regName').value.trim();
+  const company=document.getElementById('regCompany').value.trim();
+  const email=document.getElementById('regEmail').value.trim().toLowerCase();
+  const phone=document.getElementById('regPhone').value.trim();
+  const pass=document.getElementById('regPass').value;
+  const pass2=document.getElementById('regPass2').value;
+  const errEl=document.getElementById('regErr');
+  errEl.classList.remove('show');
+  if(!name||!email||!phone||!pass){errEl.textContent='Please fill all required fields.';errEl.classList.add('show');return;}
+  if(pass.length<6){errEl.textContent='Password must be at least 6 characters.';errEl.classList.add('show');return;}
+  if(pass!==pass2){errEl.textContent='Passwords do not match.';errEl.classList.add('show');return;}
+  if(CLIENTS.find(c=>c.email===email)){errEl.textContent='Email already registered. Please sign in.';errEl.classList.add('show');return;}
+  const client={id:'CLT-'+Date.now(),name,company,email,phone,password:pass,createdAt:new Date().toLocaleString()};
+  CLIENTS.push(client);
+  saveClients();
+  currentClient=client;
+  saveClientSession();
+  updatePortalHeader();
+  updateProjectSelect();
+  showDashboard();
+  showToast('Welcome, '+name+'! 🎉');
+}
+
+function doClientLogin(){
+  const email=document.getElementById('clEmail').value.trim().toLowerCase();
+  const pass=document.getElementById('clPass').value;
+  const errEl=document.getElementById('loginErr');
+  errEl.classList.remove('show');
+  const client=CLIENTS.find(c=>c.email===email&&c.password===pass);
+  if(!client){errEl.textContent='Incorrect email or password. Please try again.';errEl.classList.add('show');return;}
+  currentClient=client;
+  saveClientSession();
+  updatePortalHeader();
+  updateProjectSelect();
+  showDashboard();
+  showToast('Welcome back, '+client.name+'!');
+}
+
+function clientLogout(){
+  currentClient=null;
+  localStorage.removeItem('mfmstores_current_client');
+  updatePortalHeader();
+  updateProjectSelect();
+  showAuthView();
+  showToast('Logged out');
+}
+
+function updatePortalHeader(){
+  const btn=document.getElementById('portalBtn');
+  const badge=document.getElementById('portalUserBadge');
+  const logoutBtn=document.getElementById('portalLogoutBtn');
+  if(currentClient){
+    btn.style.display='flex';
+    btn.className='portal-btn logged-in';
+    btn.textContent='👤 '+currentClient.name.split(' ')[0];
+    badge.textContent=currentClient.email;
+    badge.style.display='inline';
+    logoutBtn.style.display='flex';
+  } else {
+    btn.style.display='none';
+    btn.className='portal-btn';
+    badge.style.display='none';
+    logoutBtn.style.display='none';
+  }
+}
+
+function showAuthView(){
+  document.getElementById('authView').style.display='block';
+  document.getElementById('dashView').style.display='none';
+  document.getElementById('projDetailView').style.display='none';
+}
+function showDashboard(){
+  document.getElementById('authView').style.display='none';
+  document.getElementById('dashView').style.display='block';
+  document.getElementById('projDetailView').style.display='none';
+  document.getElementById('dashName').textContent=currentClient.name;
+  document.getElementById('dashCompany').textContent=currentClient.company||currentClient.email;
+  renderProjects();
+}
+function showProjectDetail(projId){
+  currentDetailProjId=projId;
+  const proj=PROJECTS.find(p=>p.id===projId); if(!proj)return;
+  document.getElementById('authView').style.display='none';
+  document.getElementById('dashView').style.display='none';
+  document.getElementById('projDetailView').style.display='block';
+  document.getElementById('detailProjName').textContent=proj.name;
+  const statusEl=document.getElementById('detailProjStatus');
+  statusEl.textContent=proj.status==='active'?'Active':'Completed';
+  statusEl.className='proj-status '+(proj.status==='active'?'proj-active':'proj-completed');
+  document.getElementById('projDetailInfo').innerHTML=`
+    <div class="pdi-item"><label>Type</label><span>${proj.type||'—'}</span></div>
+    <div class="pdi-item"><label>Created</label><span>${proj.createdAt}</span></div>
+    <div class="pdi-item"><label>Description</label><span style="font-size:.82rem;color:var(--muted)">${proj.description||'—'}</span></div>
+    <div class="pdi-item"><label>Location</label><span>${proj.location?`<a href="https://maps.google.com/?q=${proj.lat},${proj.lng}" target="_blank" style="color:#4a9fd4">📍 View Map</a><br><span style="font-size:.72rem;color:var(--muted)">${proj.location.substring(0,60)}...</span>`:proj.address||'—'}</span></div>
+  `;
+  renderProjectRequests(projId);
+}
+
+function renderProjects(){
+  const myProjects=PROJECTS.filter(p=>p.clientId===currentClient.id);
+  const grid=document.getElementById('projectsGrid');
+  const noEl=document.getElementById('noProjects');
+  if(!myProjects.length){grid.innerHTML='';noEl.style.display='block';return;}
+  noEl.style.display='none';
+  grid.innerHTML=myProjects.map(proj=>{
+    const reqCount=SUBMISSIONS.filter(s=>s.projectId===proj.id).length;
+    const lastReq=SUBMISSIONS.filter(s=>s.projectId===proj.id)[0];
+    return`<div class="proj-card" onclick="showProjectDetail('${proj.id}')">
+      <div class="proj-card-actions">
+        <button class="pca-btn" onclick="event.stopPropagation();openEditProjectModal('${proj.id}')">✏️</button>
+        <button class="pca-btn red" onclick="event.stopPropagation();confirmDeleteProject('${proj.id}')">🗑</button>
+      </div>
+      <div class="proj-card-head">
+        <div class="proj-icon">🏗</div>
+        <span class="proj-status ${proj.status==='active'?'proj-active':'proj-completed'}">${proj.status==='active'?'Active':'Completed'}</span>
+      </div>
+      <div class="proj-name">${proj.name}</div>
+      <div class="proj-desc">${proj.description||proj.type||'No description'}</div>
+      <div class="proj-meta">
+        <div class="proj-meta-item">📋 <strong>${reqCount}</strong> Request${reqCount!==1?'s':''}</div>
+        ${proj.address||proj.location?`<div class="proj-meta-item">📍 <span style="max-width:120px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">${(proj.address||proj.location||'').substring(0,30)}</span></div>`:''}
+        ${lastReq?`<div class="proj-meta-item">🕐 ${lastReq.date.split(',')[0]}</div>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderProjectRequests(projId){
+  const reqs=SUBMISSIONS.filter(s=>s.projectId===projId);
+  const listEl=document.getElementById('projReqList');
+  const noEl=document.getElementById('noProjReqs');
+  if(!reqs.length){listEl.innerHTML='';noEl.style.display='block';return;}
+  noEl.style.display='none';
+  listEl.innerHTML=reqs.map(req=>`
+    <div class="req-card">
+      <div class="req-card-head">
+        <span class="req-id">${req.id}</span>
+        <span class="status-badge status-${req.status}">${req.status==='pending'?'Pending':'Handled'}</span>
+        <span class="req-date">${req.date}</span>
+      </div>
+      <div class="req-items-wrap">${req.items.map(it=>`<div>• ${it}</div>`).join('')}</div>
+      ${req.notes?`<div class="req-notes-wrap">"${req.notes}"</div>`:''}
+    </div>`).join('');
+}
+
+function openNewProjectModal(){
+  document.getElementById('projModalTitle').textContent='NEW PROJECT';
+  document.getElementById('editProjId').value='';
+  ['fProjName','fProjAddress','fProjLat','fProjLng'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('fProjDesc').value='';
+  document.getElementById('fProjStatus').value='active';
+  document.getElementById('fProjType').value='Residential';
+  document.getElementById('projLocBtn').className='loc-btn';
+  document.getElementById('projLocBtnText').textContent='Use My Current Location';
+  document.getElementById('projLocResult').classList.remove('show');
+  document.getElementById('projModal').classList.add('open');
+}
+function openEditProjectModal(projId){
+  const proj=PROJECTS.find(p=>p.id===projId); if(!proj)return;
+  document.getElementById('projModalTitle').textContent='EDIT PROJECT';
+  document.getElementById('editProjId').value=projId;
+  document.getElementById('fProjName').value=proj.name;
+  document.getElementById('fProjDesc').value=proj.description||'';
+  document.getElementById('fProjStatus').value=proj.status;
+  document.getElementById('fProjType').value=proj.type||'Residential';
+  document.getElementById('fProjAddress').value=proj.address||'';
+  document.getElementById('fProjLat').value=proj.lat||'';
+  document.getElementById('fProjLng').value=proj.lng||'';
+  if(proj.location){
+    document.getElementById('projLocAddress').textContent=proj.location;
+    document.getElementById('projLocCoords').textContent=proj.lat&&proj.lng?`${proj.lat}, ${proj.lng}`:'';
+    document.getElementById('projLocResult').classList.add('show');
+    document.getElementById('projLocBtn').className='loc-btn success';
+    document.getElementById('projLocBtnText').textContent='✔ Location Set';
+  }
+  document.getElementById('projModal').classList.add('open');
+}
+function editCurrentProject(){ if(currentDetailProjId) openEditProjectModal(currentDetailProjId); }
+function closeProjModal(){ document.getElementById('projModal').classList.remove('open'); }
+
+function saveProject(){
+  const editId=document.getElementById('editProjId').value;
+  const name=document.getElementById('fProjName').value.trim();
+  const description=document.getElementById('fProjDesc').value.trim();
+  const status=document.getElementById('fProjStatus').value;
+  const type=document.getElementById('fProjType').value;
+  const address=document.getElementById('fProjAddress').value.trim();
+  const lat=document.getElementById('fProjLat').value;
+  const lng=document.getElementById('fProjLng').value;
+  const location=document.getElementById('projLocAddress').textContent||'';
+  if(!name){showToast('Project name is required','error');return;}
+  if(editId){
+    const proj=PROJECTS.find(p=>p.id===editId);
+    if(proj){Object.assign(proj,{name,description,status,type,address,lat,lng,location});}
+  } else {
+    PROJECTS.push({id:'PRJ-'+Date.now(),clientId:currentClient.id,name,description,status,type,address,lat,lng,location,createdAt:new Date().toLocaleString()});
+  }
+  saveProjects();
+  closeProjModal();
+  updateProjectSelect();
+  if(currentDetailProjId&&editId) showProjectDetail(currentDetailProjId);
+  else showDashboard();
+  showToast(editId?'Project updated':'Project created! 🏗');
+}
+
+function confirmDeleteProject(projId){
+  const proj=PROJECTS.find(p=>p.id===projId);
+  openConfirm('DELETE PROJECT',`Delete "${proj?proj.name:projId}"? All linked requests will be unlinked. Cannot be undone.`,'Delete',()=>{
+    const idx=PROJECTS.findIndex(p=>p.id===projId);
+    if(idx>-1) PROJECTS.splice(idx,1);
+    SUBMISSIONS.forEach(s=>{ if(s.projectId===projId) s.projectId=''; });
+    saveProjects(); saveSubmissions();
+    updateProjectSelect();
+    showDashboard();
+    showToast('Project deleted');
+  });
+}
+
+function getProjLocation(){
+  const btn=document.getElementById('projLocBtn');
+  const btnText=document.getElementById('projLocBtnText');
+  if(!navigator.geolocation){btn.className='loc-btn error';btnText.textContent='Not supported';return;}
+  btn.className='loc-btn loading'; btnText.textContent='Getting location...';
+  navigator.geolocation.getCurrentPosition(async pos=>{
+    const lat=pos.coords.latitude.toFixed(6);
+    const lng=pos.coords.longitude.toFixed(6);
+    document.getElementById('fProjLat').value=lat;
+    document.getElementById('fProjLng').value=lng;
+    try{
+      const res=await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json`);
+      const data=await res.json();
+      const address=data.display_name||`${lat}, ${lng}`;
+      document.getElementById('projLocAddress').textContent=address;
+      document.getElementById('projLocCoords').textContent=`${lat}, ${lng}`;
+      document.getElementById('fProjAddress').value=address;
+    }catch(e){
+      document.getElementById('projLocAddress').textContent=`${lat}, ${lng}`;
+      document.getElementById('projLocCoords').textContent='';
+      document.getElementById('fProjAddress').value=`${lat}, ${lng}`;
+    }
+    btn.className='loc-btn success'; btnText.textContent='✔ Location Captured';
+    document.getElementById('projLocResult').classList.add('show');
+  }, ()=>{
+    btn.className='loc-btn error'; btnText.textContent='Permission denied';
+  },{timeout:10000,enableHighAccuracy:true});
+}
+
+function updateProjectSelect(){
+  const wrap=document.getElementById('projSelectWrap');
+  const sel=document.getElementById('reqProjSelect');
+  if(!currentClient){wrap.classList.remove('show');return;}
+  const myProjects=PROJECTS.filter(p=>p.clientId===currentClient.id&&p.status==='active');
+  if(!myProjects.length){wrap.classList.remove('show');return;}
+  wrap.classList.add('show');
+  sel.innerHTML='<option value="">— No specific project —</option>'
+    +myProjects.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
+}
+
+/* ══════════════════ SUBMISSIONS ══════════════════ */
+let SUBMISSIONS = JSON.parse(localStorage.getItem('mfmstores_submissions')||'[]');
+
+function saveSubmissions(){ localStorage.setItem('mfmstores_submissions', JSON.stringify(SUBMISSIONS)); }
+
+function showRequestForm(){
+  const ids=Object.keys(cart);
+  if(!ids.length){showToast(lang==='en'?'Add items first':'أضف عناصر أولاً','error');return;}
+  if(!currentClient){
+    // Not logged in — close cart, open portal with login view
+    toggleCart();
+    openPortal();
+    showAuthView();
+    showToast(lang==='en'?'Please sign in or register to submit a request':'يرجى تسجيل الدخول أو إنشاء حساب لتقديم طلب','error');
+    return;
+  }
+  document.getElementById('reqName').value=currentClient.name||'';
+  document.getElementById('reqPhone').value=currentClient.phone||'';
+  document.getElementById('reqEmail').value=currentClient.email||'';
+  document.getElementById('reqCompany').value=currentClient.company||'';
+  updateProjectSelect();
+  document.getElementById('drawerFootCart').style.display='none';
+  document.getElementById('reqForm').style.display='block';
+}
+function hideRequestForm(){
+  document.getElementById('reqForm').style.display='none';
+  document.getElementById('drawerFootCart').style.display='block';
+}
+
+function submitRequest(){
+  const name=document.getElementById('reqName').value.trim();
+  const phone=document.getElementById('reqPhone').value.trim();
+  const email=document.getElementById('reqEmail').value.trim();
+  const company=document.getElementById('reqCompany').value.trim();
+  const msg=document.getElementById('reqMsg').value.trim();
+  if(!name||!phone){showToast(lang==='en'?'Name and phone are required':'الاسم والهاتف مطلوبان','error');return;}
+  const itemsList=Object.keys(cart).map(id=>{
+    const p=findProduct(id); if(!p)return'';
+    return `${p.id} — ${p.en.name} (×${cart[id]})`;
+  }).filter(Boolean);
+  const lat=document.getElementById('reqLat').value;
+  const lng=document.getElementById('reqLng').value;
+  const address=document.getElementById('reqAddress').value;
+  const projectId=document.getElementById('reqProjSelect').value||'';
+  const sub={
+    id:'REQ-'+Date.now(),
+    date:new Date().toLocaleString(),
+    name,phone,email,company,
+    clientId:currentClient?currentClient.id:'',
+    clientName:currentClient?currentClient.name:'',
+    projectId,
+    projectName:projectId?(PROJECTS.find(p=>p.id===projectId)||{}).name||'':'',
+    location:address||'',
+    lat:lat||'',
+    lng:lng||'',
+    items:itemsList,
+    notes:msg,
+    status:'pending'
+  };
+  SUBMISSIONS.unshift(sub);
+  saveSubmissions();
+  updateSubBadge();
+  // clear form + cart
+  ['reqName','reqPhone','reqEmail','reqCompany','reqMsg','reqLat','reqLng','reqAddress'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('locBtn').className='loc-btn';
+  document.getElementById('locBtnText').textContent=lang==='en'?'Share My Location':'مشاركة موقعي';
+  document.getElementById('locResult').classList.remove('show');
+  cart={};
+  hideRequestForm();
+  toggleCart();
+  updateCartUI();
+  renderProducts();
+  showToast(lang==='en'?'Request submitted successfully! ✓':'تم إرسال الطلب بنجاح! ✓');
+}
+
+function openSubmissionsPanel(){
+  renderSubTable();
+  document.getElementById('subPanel').classList.add('open');
+}
+function closeSubmissionsPanel(){ document.getElementById('subPanel').classList.remove('open'); }
+
+function renderSubTable(){
+  const s=SUBMISSIONS;
+  const pending=s.filter(x=>x.status==='pending').length;
+  const handled=s.filter(x=>x.status==='handled').length;
+  document.getElementById('subTotalCount').textContent=s.length;
+  document.getElementById('subPendingCount').textContent=pending;
+  document.getElementById('subHandledCount').textContent=handled;
+  if(!s.length){
+    document.getElementById('subEmpty').style.display='block';
+    document.getElementById('subTableWrap').style.display='none';
+    return;
+  }
+  document.getElementById('subEmpty').style.display='none';
+  document.getElementById('subTableWrap').style.display='block';
+  document.getElementById('subTableBody').innerHTML=s.map((sub,i)=>`
+    <tr>
+      <td style="font-size:.72rem;color:var(--muted);white-space:nowrap">${sub.date}</td>
+      <td style="font-size:.75rem;color:#4a9fd4;font-weight:600">${sub.projectName||'<span style="color:var(--muted)">—</span>'}</td>
+      <td style="font-weight:700">${sub.name}</td>
+      <td><a href="tel:${sub.phone}" style="color:var(--accent);text-decoration:none">${sub.phone}</a></td>
+      <td style="font-size:.78rem">${sub.email||'—'}</td>
+      <td style="font-size:.78rem">${sub.company||'—'}</td>
+      <td><div class="sub-items-list">${sub.items.map(it=>`<div>• ${it}</div>`).join('')}</div></td>
+      <td style="font-size:.78rem">${sub.location?`<a href="https://maps.google.com/?q=${sub.lat},${sub.lng}" target="_blank" style="color:#4a9fd4;text-decoration:none;font-size:.72rem">📍 View Map</a><br><span style="font-size:.68rem;color:var(--muted)">${sub.location.substring(0,60)}${sub.location.length>60?'...':''}</span>`:'—'}</td>
+      <td style="font-size:.78rem;color:var(--muted)">${sub.notes||'—'}</td>
+      <td><span class="status-badge status-${sub.status}">${sub.status==='pending'?'Pending':'Handled'}</span></td>
+      <td>
+        <div class="sub-actions">
+          ${sub.status==='pending'
+            ?`<button class="sa-btn green" onclick="markHandled(${i})">✔ Mark Handled</button>`
+            :`<button class="sa-btn" onclick="markPending(${i})">↩ Reopen</button>`}
+          <button class="sa-btn red" onclick="deleteSubmission(${i})">🗑</button>
+        </div>
+      </td>
+    </tr>`).join('');
+
+  // Mobile card view
+  let cardsEl=document.getElementById('subCards');
+  if(!cardsEl){
+    cardsEl=document.createElement('div');
+    cardsEl.id='subCards';
+    cardsEl.className='sub-cards';
+    document.getElementById('subBody').appendChild(cardsEl);
+  }
+  cardsEl.innerHTML=s.map((sub,i)=>`
+    <div class="sub-card">
+      ${sub.projectName?`<div><div class="sc-label">Project</div><div class="sc-val" style="color:#4a9fd4">${sub.projectName}</div></div>`:''}
+      <div class="sc-row">
+        <div>
+          <div class="sc-label">Name</div>
+          <div class="sc-val">${sub.name}</div>
+        </div>
+        <span class="status-badge status-${sub.status}">${sub.status==='pending'?'Pending':'Handled'}</span>
+      </div>
+      <div class="sc-row">
+        <div>
+          <div class="sc-label">Phone</div>
+          <div class="sc-val"><a href="tel:${sub.phone}">${sub.phone}</a></div>
+        </div>
+        ${sub.email?`<div><div class="sc-label">Email</div><div class="sc-val" style="font-size:.78rem">${sub.email}</div></div>`:''}
+      </div>
+      ${sub.company?`<div><div class="sc-label">Company</div><div class="sc-val">${sub.company}</div></div>`:''}
+      <div>
+        <div class="sc-label">Items</div>
+        <div class="sc-items">${sub.items.map(it=>`• ${it}`).join('<br>')}</div>
+      </div>
+      ${sub.location?`<div><div class="sc-label">Location</div><div class="sc-val" style="font-size:.78rem"><a href="https://maps.google.com/?q=${sub.lat},${sub.lng}" target="_blank" style="color:#4a9fd4">📍 View on Map</a></div><div style="font-size:.7rem;color:var(--muted)">${sub.location.substring(0,80)}${sub.location.length>80?'...':''}</div></div>`:''}
+      ${sub.notes?`<div class="sc-notes">"${sub.notes}"</div>`:''}
+      <div class="sc-row" style="align-items:center">
+        <div class="sc-date">${sub.date}</div>
+        <div class="sub-actions">
+          ${sub.status==='pending'
+            ?`<button class="sa-btn green" onclick="markHandled(${i})">✔ Handled</button>`
+            :`<button class="sa-btn" onclick="markPending(${i})">↩ Reopen</button>`}
+          <button class="sa-btn red" onclick="deleteSubmission(${i})">🗑</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function markHandled(i){ SUBMISSIONS[i].status='handled'; saveSubmissions(); updateSubBadge(); renderSubTable(); }
+function markPending(i){ SUBMISSIONS[i].status='pending'; saveSubmissions(); updateSubBadge(); renderSubTable(); }
+function deleteSubmission(i){
+  const name=SUBMISSIONS[i].name;
+  openConfirm('DELETE SUBMISSION',`Delete request from "${name}"? Cannot be undone.`,'Delete',()=>{
+    SUBMISSIONS.splice(i,1); saveSubmissions(); updateSubBadge(); renderSubTable();
+    showToast('Submission deleted');
+  });
+}
+
+function updateSubBadge(){
+  const pending=SUBMISSIONS.filter(x=>x.status==='pending').length;
+  document.getElementById('subBadge').textContent=pending;
+  document.getElementById('subBadge').style.background=pending>0?'var(--accent)':'var(--border)';
+  document.getElementById('subBadge').style.color=pending>0?'#000':'var(--muted)';
+}
+
+function exportCSV(){
+  if(!SUBMISSIONS.length){showToast('No submissions to export','error');return;}
+  const headers=['ID','Date','Name','Phone','Email','Company','Location','Lat','Lng','Items','Notes','Status'];
+  const rows=SUBMISSIONS.map(s=>[
+    s.id, s.date, s.name, s.phone, s.email||'', s.company||'',
+    '"'+(s.location||'')+'"', s.lat||'', s.lng||'',
+    '"'+s.items.join(' | ')+'"',
+    '"'+(s.notes||'')+'"', s.status
+  ].join(','));
+  const csv=[headers.join(','),...rows].join('\n');
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download='MFMSTORES_Submissions_'+new Date().toISOString().slice(0,10)+'.csv';
+  a.click();
+  showToast('CSV exported!');
+}
+
+
+/* INIT */
+applyLang();
+updateSubBadge();
+updatePortalHeader();
+updateProjectSelect();
+</script>
+</body>
+</html>
