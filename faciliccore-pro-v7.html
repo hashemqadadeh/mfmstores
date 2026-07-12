@@ -1,0 +1,1552 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>FaciliCore Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07090f;--surface:#0f1219;--card:#151b26;--card2:#1a2030;
+  --border:#222c3c;--border2:#2a3650;
+  --gold:#d4a843;--gold-dim:rgba(212,168,67,0.13);
+  --teal:#1fd4b4;--teal-dim:rgba(31,212,180,0.11);
+  --sky:#3ab4f5;--sky-dim:rgba(58,180,245,0.11);
+  --rose:#f06080;--rose-dim:rgba(240,96,128,0.11);
+  --amber:#f5a623;--amber-dim:rgba(245,166,35,0.11);
+  --violet:#8b7cf8;--violet-dim:rgba(139,124,248,0.11);
+  --text:#dde6f0;--text2:#8fa0b8;--text3:#3d4f65;
+  --sb:230px;
+  --sans:'IBM Plex Sans',sans-serif;
+  --sans-ar:'IBM Plex Sans Arabic',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body,#root{height:100%;font-family:var(--sans);background:var(--bg);color:var(--text);}
+body.rtl,body.rtl *{font-family:var(--sans-ar);}
+body.rtl{direction:rtl;}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse 70% 50% at 88% 0%,rgba(212,168,67,.07) 0%,transparent 55%),
+             radial-gradient(ellipse 50% 40% at 5% 92%,rgba(31,212,180,.05) 0%,transparent 55%);}
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:var(--surface);}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:9px;}
+#root{position:relative;z-index:1;height:100%;}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script>
+const {useState,useEffect,useRef,useMemo}=React;
+
+/* ═══════════════════════════════════
+   SEED DATA
+═══════════════════════════════════ */
+const SEED={
+  clients:[
+    {id:'c1',name:'Al-Rashid Group',nameAr:'مجموعة الراشد',sector:'Real Estate',sectorAr:'عقارات',contact:'Ahmad Al-Rashid',phone:'+962791234567',email:'ahmad@alrashid.com',color:'gold',emoji:'🏢',address:'Zahran St, Amman',lat:31.9716,lng:35.9258},
+    {id:'c2',name:'NovaTech Solutions',nameAr:'نوفاتك سوليوشنز',sector:'Technology',sectorAr:'تقنية',contact:'Lena Kassem',phone:'+96255987654',email:'lena@novatech.com',color:'teal',emoji:'💻',address:'Mecca St, Amman',lat:31.9652,lng:35.8820},
+    {id:'c3',name:'Al-Shifaa Hospital',nameAr:'مستشفى الشفاء',sector:'Healthcare',sectorAr:'رعاية صحية',contact:'Dr. Omar Idris',phone:'+96265432100',email:'omar@alshifaa.jo',color:'sky',emoji:'🏥',address:'University St, Amman',lat:31.9847,lng:35.8958},
+    {id:'c4',name:'Petra Hospitality',nameAr:'فندق البتراء',sector:'Hospitality',sectorAr:'ضيافة',contact:'Rania Barakat',phone:'+96278899001',email:'rania@petra.jo',color:'rose',emoji:'🏨',address:'Rainbow St, Amman',lat:31.9541,lng:35.9175},
+  ],
+  technicians:[
+    {id:'t1',name:'Khalid Mansour',nameAr:'خالد منصور',specialty:'electrical',phone:'+962791234567',status:'available',completed:48,rating:4.8},
+    {id:'t2',name:'Samir Al-Khatib',nameAr:'سمير الخطيب',specialty:'mechanical',phone:'+962797654321',status:'busy',completed:62,rating:4.6},
+    {id:'t3',name:'Layla Hassan',nameAr:'ليلى حسن',specialty:'cleaning',phone:'+962795551234',status:'available',completed:35,rating:4.9},
+    {id:'t4',name:'Yusuf Qasim',nameAr:'يوسف قاسم',specialty:'general',phone:'+962793334455',status:'available',completed:27,rating:4.4},
+    {id:'t5',name:'Nadia Saleh',nameAr:'نادية صالح',specialty:'cleaning',phone:'+962796667788',status:'busy',completed:41,rating:4.7},
+  ],
+  requests:[
+    {id:'FC-1041',service:'electrical',clientId:'c1',location:'Floor 5, Room 502',techId:'t1',priority:'high',status:'progress',date:'2025-05-04',desc:'Main panel tripping frequently.',notes:''},
+    {id:'FC-1040',service:'mechanical',clientId:'c2',location:'Basement HVAC Unit 3',techId:'t2',priority:'high',status:'pending',date:'2025-05-04',desc:'AC not cooling in server room.',notes:''},
+    {id:'FC-1039',service:'carpet',clientId:'c3',location:'Lobby, Ground Floor',techId:'t3',priority:'medium',status:'done',date:'2025-05-03',desc:'Deep clean required.',notes:'Completed successfully.'},
+    {id:'FC-1038',service:'curtain',clientId:'c1',location:'Conference Room A',techId:'t4',priority:'low',status:'done',date:'2025-05-03',desc:'Track broken.',notes:'Track replaced.'},
+    {id:'FC-1037',service:'furniture',clientId:'c2',location:'Floor 2, Office 210',techId:'t5',priority:'medium',status:'done',date:'2025-05-02',desc:'Sofa upholstery stained.',notes:'Completed.'},
+    {id:'FC-1036',service:'electrical',clientId:'c3',location:'Parking Level B',techId:'t1',priority:'high',status:'pending',date:'2025-05-02',desc:'Lights flickering.',notes:''},
+    {id:'FC-1035',service:'general',clientId:'c4',location:'Rooftop Terrace',techId:'t4',priority:'low',status:'done',date:'2025-05-01',desc:'Painting job.',notes:'Done.'},
+    {id:'FC-1034',service:'mechanical',clientId:'c4',location:'Kitchen, Floor 1',techId:'t2',priority:'high',status:'done',date:'2025-04-30',desc:'Grease trap blockage.',notes:'Cleared.'},
+  ],
+  users:[
+    {id:'u1',role:'admin',name:'System Admin',nameAr:'مدير النظام',emoji:'👑',color:'gold',clientId:null,techId:null,email:'admin@faciliccore.com',password:null,firstLogin:true},
+    {id:'u2',role:'admin',name:'Sara Al-Amoudi',nameAr:'سارة العمودي',emoji:'👩',color:'violet',clientId:null,techId:null,email:'sara@faciliccore.com',password:null,firstLogin:true},
+    {id:'u3',role:'client',name:'Ahmad Al-Rashid',nameAr:'أحمد الراشد',emoji:'🏢',color:'gold',clientId:'c1',techId:null,email:'ahmad@alrashid.com',password:null,firstLogin:true},
+    {id:'u4',role:'client',name:'Lena Kassem',nameAr:'لينا قاسم',emoji:'💻',color:'teal',clientId:'c2',techId:null,email:'lena@novatech.com',password:null,firstLogin:true},
+    {id:'u5',role:'client',name:'Dr. Omar Idris',nameAr:'د. عمر إدريس',emoji:'🏥',color:'sky',clientId:'c3',techId:null,email:'omar@alshifaa.jo',password:null,firstLogin:true},
+    {id:'u6',role:'client',name:'Rania Barakat',nameAr:'رانيا بركات',emoji:'🏨',color:'rose',clientId:'c4',techId:null,email:'rania@petra.jo',password:null,firstLogin:true},
+    {id:'u7',role:'tech',name:'Khalid Mansour',nameAr:'خالد منصور',emoji:'⚡',color:'amber',clientId:null,techId:'t1',email:'khalid@faciliccore.com',password:null,firstLogin:true},
+    {id:'u8',role:'tech',name:'Layla Hassan',nameAr:'ليلى حسن',emoji:'🧹',color:'teal',clientId:null,techId:'t3',email:'layla@faciliccore.com',password:null,firstLogin:true},
+    {id:'u9',role:'tech',name:'Samir Al-Khatib',nameAr:'سمير الخطيب',emoji:'⚙️',color:'sky',clientId:null,techId:'t2',email:'samir@faciliccore.com',password:null,firstLogin:true},
+  ],
+  feedbacks:[
+    {id:'fb1',requestId:'FC-1039',clientId:'c3',techId:'t3',techRating:5,serviceRating:5,responseRating:4,comment:'Excellent work! Lobby looks brand new. Very professional team.',commentAr:'عمل ممتاز! الردهة تبدو جديدة. فريق محترف جداً.',photo:null,date:'2025-05-04',visible:true},
+    {id:'fb2',requestId:'FC-1038',clientId:'c1',techId:'t4',techRating:4,serviceRating:4,responseRating:5,comment:'Quick and clean job. The curtain track was replaced perfectly.',commentAr:'عمل سريع ونظيف. تم استبدال مسار الستائر بشكل مثالي.',photo:null,date:'2025-05-04',visible:true},
+    {id:'fb3',requestId:'FC-1037',clientId:'c2',techId:'t5',techRating:5,serviceRating:4,responseRating:4,comment:'Great service, the sofa looks amazing after the cleaning.',commentAr:'خدمة رائعة، الأريكة تبدو رائعة بعد التنظيف.',photo:null,date:'2025-05-03',visible:true},
+    {id:'fb4',requestId:'FC-1035',clientId:'c4',techId:'t4',techRating:3,serviceRating:4,responseRating:3,comment:'Good work overall but could be faster next time.',commentAr:'عمل جيد بشكل عام لكن يمكن أن يكون أسرع في المرة القادمة.',photo:null,date:'2025-05-02',visible:true},
+  ],
+};
+
+function ld(k,def){try{const v=localStorage.getItem('fc5_'+k);return v?JSON.parse(v):def;}catch{return def;}}
+function sv(k,v){try{localStorage.setItem('fc5_'+k,JSON.stringify(v));}catch{}}
+
+const COLORS={gold:'#d4a843',teal:'#1fd4b4',sky:'#3ab4f5',rose:'#f06080',amber:'#f5a623',violet:'#8b7cf8'};
+const SVC={
+  electrical:{icon:'⚡',en:'Electrical',ar:'كهربائي',color:'amber',descEn:'Wiring, panels, lighting, outlets, emergency repairs.',descAr:'توصيلات وألواح وإضاءة ومقابس وإصلاحات طارئة.'},
+  mechanical:{icon:'⚙️',en:'Mechanical / HVAC',ar:'ميكانيكي / تكييف',color:'sky',descEn:'AC, ventilation, plumbing, elevators, equipment.',descAr:'تكييف وتهوية وسباكة ومصاعد ومعدات.'},
+  carpet:{icon:'🧹',en:'Carpet Cleaning',ar:'تنظيف السجاد',color:'teal',descEn:'Deep cleaning, steam, stain removal.',descAr:'تنظيف عميق وبخار وإزالة بقع.'},
+  curtain:{icon:'🪟',en:'Curtains & Blinds',ar:'الستائر',color:'rose',descEn:'Cleaning, repair, install, replace.',descAr:'تنظيف وإصلاح وتركيب واستبدال.'},
+  furniture:{icon:'🛋️',en:'Furniture',ar:'الأثاث',color:'gold',descEn:'Upholstery cleaning, repair, polish.',descAr:'تنظيف وإصلاح وتلميع الأثاث.'},
+  general:{icon:'🏢',en:'General Maintenance',ar:'صيانة عامة',color:'violet',descEn:'Painting, masonry, pest control.',descAr:'دهان وبناء ومكافحة آفات.'},
+};
+const STATUS={
+  pending:{en:'Pending',ar:'معلق',color:'#f5a623',bg:'rgba(245,166,35,.13)'},
+  progress:{en:'In Progress',ar:'جارٍ',color:'#3ab4f5',bg:'rgba(58,180,245,.13)'},
+  done:{en:'Done',ar:'مكتمل',color:'#1fd4b4',bg:'rgba(31,212,180,.13)'},
+  cancelled:{en:'Cancelled',ar:'ملغى',color:'#f06080',bg:'rgba(240,96,128,.13)'},
+};
+const PRIORITY={high:{en:'High',ar:'عالية',color:'#f06080'},medium:{en:'Medium',ar:'متوسطة',color:'#f5a623'},low:{en:'Low',ar:'منخفضة',color:'#1fd4b4'}};
+const ROLES={admin:{en:'Administrator',ar:'مدير النظام'},client:{en:'Client',ar:'عميل'},tech:{en:'Technician',ar:'فني'}};
+const SPEC={electrical:{en:'Electrical',ar:'كهربائي',icon:'⚡'},mechanical:{en:'Mechanical',ar:'ميكانيكي',icon:'⚙️'},cleaning:{en:'Cleaning',ar:'نظافة',icon:'🧹'},general:{en:'General',ar:'عام',icon:'🏢'}};
+const SECTORS=['Real Estate','Technology','Healthcare','Hospitality','Education','Retail','Government','Finance','Other'];
+const SECTORS_AR=['عقارات','تقنية','رعاية صحية','ضيافة','تعليم','تجزئة','حكومة','مالية','أخرى'];
+const EMOJIS=['🏢','🏥','💻','🏨','🏦','🏭','🏪','🎓','🌿','🔧'];
+
+/* ─── CSS ─── */
+const css=`
+.app{display:flex;height:100vh;overflow:hidden;}
+.sidebar{width:var(--sb);min-width:var(--sb);background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow-y:auto;flex-shrink:0;transition:transform .28s cubic-bezier(.4,0,.2,1);}
+.rtl .sidebar{border-right:none;border-left:1px solid var(--border);}
+.main{flex:1;display:flex;flex-direction:column;min-width:0;overflow:hidden;}
+.sb-logo{padding:1.1rem 1.25rem;border-bottom:1px solid var(--border);font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:800;color:var(--gold);user-select:none;display:flex;align-items:center;justify-content:space-between;}
+.sb-logo span{color:var(--teal);}
+.sb-logo sub{display:block;font-size:.55rem;color:var(--text3);font-weight:400;margin-top:2px;}
+.sb-close{display:none;background:transparent;border:none;color:var(--text2);font-size:1.1rem;cursor:pointer;padding:2px 6px;}
+.sb-user{padding:.85rem 1.25rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+.avatar{border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0;}
+.sb-info{flex:1;min-width:0;}
+.sb-name{font-size:.82rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sb-role{font-size:.66rem;color:var(--text2);margin-top:1px;}
+.sb-badge{display:inline-block;margin-top:3px;padding:2px 7px;border-radius:99px;font-size:.6rem;background:var(--gold-dim);color:var(--gold);border:1px solid rgba(212,168,67,.25);}
+.sb-nav{flex:1;padding:.5rem 0;}
+.nav-item{display:flex;align-items:center;gap:9px;padding:.6rem 1.25rem;cursor:pointer;font-size:.82rem;color:var(--text2);transition:.15s;position:relative;user-select:none;}
+.nav-item:hover{color:var(--text);background:rgba(255,255,255,.025);}
+.nav-item.active{color:var(--gold);background:var(--gold-dim);}
+.nav-item.active::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--gold);border-radius:0 3px 3px 0;}
+.rtl .nav-item.active::before{left:auto;right:0;border-radius:3px 0 0 3px;}
+.nav-icon{font-size:.95rem;width:18px;text-align:center;flex-shrink:0;}
+.nav-badge{margin-left:auto;background:var(--rose-dim);color:var(--rose);border-radius:99px;font-size:.6rem;padding:1px 6px;font-weight:700;}
+.rtl .nav-badge{margin-left:0;margin-right:auto;}
+.sb-foot{padding:.85rem 1.25rem;border-top:1px solid var(--border);}
+.btn-logout{width:100%;background:transparent;border:1px solid var(--border);color:var(--text2);padding:7px;border-radius:8px;font-size:.76rem;cursor:pointer;transition:.2s;font-family:inherit;}
+.btn-logout:hover{border-color:var(--rose);color:var(--rose);}
+.topbar{background:rgba(7,9,15,.93);backdrop-filter:blur(18px);border-bottom:1px solid var(--border);height:54px;padding:0 1.25rem;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;z-index:10;}
+.tb-left{display:flex;align-items:center;gap:10px;}
+.tb-title{font-size:.92rem;font-weight:600;}
+.tb-right{display:flex;align-items:center;gap:7px;}
+.hamburger{display:none;width:34px;height:34px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;}
+.icon-btn{width:32px;height:32px;border-radius:50%;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.85rem;transition:.2s;position:relative;}
+.icon-btn:hover{border-color:var(--gold);color:var(--gold);}
+.notif-dot{position:absolute;top:3px;right:3px;width:7px;height:7px;background:var(--rose);border-radius:50%;border:1.5px solid var(--bg);}
+.lang-toggle{display:flex;gap:3px;background:var(--surface);border:1px solid var(--border);border-radius:99px;padding:3px;}
+.lang-btn{padding:3px 10px;border-radius:99px;border:none;background:transparent;color:var(--text2);cursor:pointer;font-size:.7rem;font-weight:500;transition:.2s;font-family:inherit;}
+.lang-btn.active{background:var(--gold);color:#07090f;font-weight:700;}
+.content{flex:1;overflow-y:auto;padding:1.25rem;}
+.sb-overlay{display:none;position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.6);backdrop-filter:blur(3px);}
+.bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;z-index:60;background:var(--surface);border-top:1px solid var(--border);padding:6px 0 max(6px,env(safe-area-inset-bottom));justify-content:space-around;align-items:center;}
+.bn-item{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 8px;cursor:pointer;border-radius:10px;transition:.15s;color:var(--text2);font-size:.56rem;min-width:44px;}
+.bn-item.active{color:var(--gold);}
+.bn-icon{font-size:1.15rem;line-height:1;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;}
+.card-p{padding:1.1rem;}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.65rem;margin-bottom:1.25rem;}
+.m-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1rem;position:relative;overflow:hidden;}
+.m-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--mc,var(--gold));}
+.m-lbl{font-size:.68rem;color:var(--text2);margin-bottom:.3rem;}
+.m-val{font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:700;line-height:1;}
+.m-ico{position:absolute;top:.85rem;right:.85rem;font-size:1.2rem;opacity:.22;}
+.rtl .m-ico{right:auto;left:.85rem;}
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+table{width:100%;border-collapse:collapse;}
+th{padding:.55rem .9rem;font-size:.63rem;text-transform:uppercase;letter-spacing:.07em;color:var(--text2);border-bottom:1px solid var(--border);background:rgba(255,255,255,.018);white-space:nowrap;text-align:left;font-weight:600;}
+.rtl th{text-align:right;}
+td{padding:.75rem .9rem;font-size:.79rem;border-bottom:1px solid rgba(34,44,60,.45);vertical-align:middle;}
+.rtl td{text-align:right;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(255,255,255,.012);}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:99px;font-size:.68rem;font-weight:600;}
+.badge::before{content:'●';font-size:.42rem;}
+.svc-card{background:var(--card);border:1.5px solid var(--border);border-radius:14px;padding:1.1rem;cursor:pointer;transition:.25s;}
+.svc-card:hover{transform:translateY(-2px);border-color:var(--sc,var(--gold));}
+.svc-icon{font-size:1.7rem;margin-bottom:.5rem;}
+.svc-name{font-size:.88rem;font-weight:600;margin-bottom:.2rem;}
+.svc-desc{font-size:.73rem;color:var(--text2);line-height:1.6;margin-bottom:.65rem;}
+.svc-cnt{font-size:.67rem;padding:2px 9px;border-radius:99px;background:rgba(255,255,255,.04);border:1px solid var(--sc,var(--gold));color:var(--sc,var(--gold));}
+.c-card{background:var(--card);border:1.5px solid var(--border);border-radius:14px;padding:1.1rem;transition:.2s;}
+.c-card:hover{border-color:var(--border2);}
+.c-head{display:flex;align-items:flex-start;gap:10px;margin-bottom:.85rem;}
+.c-av{width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;}
+.c-name{font-size:.88rem;font-weight:600;}
+.c-sub{font-size:.68rem;color:var(--text2);margin-top:2px;}
+.c-loc{display:flex;align-items:center;gap:4px;font-size:.68rem;color:var(--text2);margin-top:4px;cursor:pointer;transition:.15s;}
+.c-loc:hover{color:var(--sky);}
+.c-loc-dot{width:6px;height:6px;border-radius:50%;background:var(--teal);flex-shrink:0;}
+.c-loc-dot.none{background:var(--text3);}
+.c-stats{display:flex;gap:.85rem;margin-bottom:.85rem;}
+.c-stat-v{font-family:'Syne',sans-serif;font-size:1.25rem;font-weight:700;}
+.c-stat-l{font-size:.62rem;color:var(--text2);}
+.c-foot{display:flex;gap:6px;border-top:1px solid var(--border);padding-top:.85rem;flex-wrap:wrap;}
+.btn{display:inline-flex;align-items:center;gap:5px;padding:8px 15px;border-radius:8px;border:none;font-size:.79rem;font-weight:600;cursor:pointer;transition:.2s;font-family:inherit;white-space:nowrap;}
+.btn:active{transform:scale(.97);}
+.btn-gold{background:linear-gradient(135deg,var(--gold),#9a7020);color:#07090f;}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--text2);}
+.btn-outline:hover{border-color:var(--gold);color:var(--gold);}
+.btn-sky{background:var(--sky-dim);border:1px solid rgba(58,180,245,.3);color:var(--sky);}
+.btn-danger{background:var(--rose-dim);border:1px solid rgba(240,96,128,.3);color:var(--rose);}
+.btn-success{background:var(--teal-dim);border:1px solid rgba(31,212,180,.3);color:var(--teal);}
+.btn-sm{padding:5px 10px;font-size:.72rem;}
+.btn-xs{padding:3px 8px;font-size:.67rem;}
+.overlay{display:flex;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.78);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:1rem;}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:18px;width:100%;max-width:500px;max-height:90vh;overflow-y:auto;padding:1.6rem;animation:mIn .28s cubic-bezier(.34,1.2,.64,1);}
+.modal-wide{max-width:640px;}
+@keyframes mIn{from{opacity:0;transform:translateY(18px) scale(.97);}to{opacity:1;transform:none;}}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;}
+.modal-title{font-family:'Syne',sans-serif;font-size:1.05rem;font-weight:700;color:var(--gold);}
+.x-btn{width:28px;height:28px;border-radius:50%;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.82rem;transition:.2s;}
+.x-btn:hover{background:var(--border);color:var(--text);}
+.fg{margin-bottom:.95rem;}
+.fg label{display:block;font-size:.68rem;color:var(--text2);margin-bottom:5px;text-transform:uppercase;letter-spacing:.05em;}
+.fg input,.fg select,.fg textarea{width:100%;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:8px 11px;color:var(--text);font-size:.82rem;font-family:inherit;outline:none;transition:.2s;}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--gold);}
+.fg textarea{resize:vertical;min-height:80px;}
+.fg select option{background:var(--card);}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;}
+.dot-av{background:var(--teal);}
+.dot-busy{background:var(--amber);}
+.empty{text-align:center;padding:2.5rem 1rem;color:var(--text2);}
+.empty-ico{font-size:2rem;opacity:.3;margin-bottom:.6rem;}
+.ph{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.25rem;gap:.75rem;flex-wrap:wrap;}
+.ph-title{font-family:'Syne',sans-serif;font-size:1.35rem;font-weight:700;}
+.ph-sub{font-size:.75rem;color:var(--text2);margin-top:3px;}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:.8rem;}
+.grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:.8rem;}
+.bar-row{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:.8rem .95rem;margin-bottom:.45rem;}
+.bar-head{display:flex;justify-content:space-between;margin-bottom:.32rem;font-size:.78rem;}
+.bar-track{height:5px;background:var(--border);border-radius:99px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:99px;transition:.6s;}
+.info-row{display:flex;justify-content:space-between;align-items:center;padding:.5rem 0;border-bottom:1px solid var(--border);font-size:.79rem;}
+.info-row:last-child{border-bottom:none;}
+.info-lbl{color:var(--text2);}
+.search-input{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:6px 11px;color:var(--text);font-size:.76rem;outline:none;font-family:inherit;transition:.2s;width:160px;}
+.search-input:focus{border-color:var(--gold);}
+.f-row{display:flex;gap:4px;flex-wrap:wrap;}
+.f-btn{padding:4px 10px;border-radius:99px;border:1px solid var(--border);background:transparent;color:var(--text2);font-size:.69rem;cursor:pointer;transition:.2s;font-family:inherit;}
+.f-btn.on{background:var(--gold);border-color:var(--gold);color:#07090f;font-weight:700;}
+.notif-panel{position:absolute;top:50px;right:0;z-index:100;background:var(--surface);border:1px solid var(--border);border-radius:14px;width:290px;box-shadow:0 8px 32px rgba(0,0,0,.5);overflow:hidden;}
+.rtl .notif-panel{right:auto;left:0;}
+.notif-head{padding:.8rem 1rem;border-bottom:1px solid var(--border);font-size:.82rem;font-weight:600;}
+.notif-item{padding:.7rem 1rem;border-bottom:1px solid rgba(34,44,60,.4);font-size:.76rem;cursor:pointer;transition:.15s;}
+.notif-item:last-child{border-bottom:none;}
+.notif-item:hover{background:rgba(255,255,255,.025);}
+.notif-t{font-weight:600;margin-bottom:2px;}
+.notif-s{color:var(--text2);font-size:.68rem;}
+.toast{position:fixed;bottom:1.25rem;right:1.25rem;z-index:500;background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:.75rem 1rem;display:flex;align-items:center;gap:8px;font-size:.78rem;box-shadow:0 8px 32px rgba(0,0,0,.5);max-width:290px;animation:toIn .35s cubic-bezier(.34,1.56,.64,1);}
+.rtl .toast{right:auto;left:1.25rem;}
+@keyframes toIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+.toast.success{border-color:var(--teal);}
+.toast.error{border-color:var(--rose);}
+.toast.info{border-color:var(--sky);}
+.pg-av{width:62px;height:62px;font-size:1.5rem;margin:0 auto .9rem;}
+
+/* ── FEEDBACK / REVIEWS ── */
+.stars-row{display:flex;gap:4px;align-items:center;}
+.star{font-size:1.3rem;cursor:pointer;transition:.15s;line-height:1;user-select:none;}
+.star:hover{transform:scale(1.2);}
+.star-sm{font-size:.9rem;cursor:default;}
+.rating-block{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:.85rem 1rem;margin-bottom:.75rem;}
+.rating-lbl{font-size:.72rem;color:var(--text2);margin-bottom:.5rem;text-transform:uppercase;letter-spacing:.05em;}
+.rating-row{display:flex;align-items:center;justify-content:space-between;}
+.rating-num{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;color:var(--gold);}
+.photo-upload{border:2px dashed var(--border);border-radius:10px;padding:1.25rem;text-align:center;cursor:pointer;transition:.2s;font-size:.78rem;color:var(--text2);position:relative;overflow:hidden;}
+.photo-upload:hover{border-color:var(--gold);color:var(--gold);}
+.photo-upload input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.photo-preview{width:100%;border-radius:10px;margin-top:.65rem;max-height:160px;object-fit:cover;}
+/* REVIEW CARD */
+.review-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.1rem;margin-bottom:.75rem;transition:.2s;}
+.review-card:hover{border-color:var(--border2);}
+.review-head{display:flex;align-items:flex-start;gap:10px;margin-bottom:.85rem;}
+.review-av{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;}
+.review-name{font-size:.85rem;font-weight:600;}
+.review-meta{font-size:.68rem;color:var(--text2);margin-top:2px;}
+.review-ratings{display:flex;gap:.6rem;margin-bottom:.75rem;flex-wrap:wrap;}
+.review-rating-pill{display:flex;align-items:center;gap:4px;background:var(--card2);border:1px solid var(--border);border-radius:99px;padding:3px 9px;font-size:.7rem;}
+.review-comment{font-size:.8rem;color:var(--text2);line-height:1.65;padding:.75rem;background:var(--card2);border-radius:8px;border:1px solid var(--border);}
+.review-photo{width:100%;border-radius:10px;margin-top:.7rem;max-height:200px;object-fit:cover;cursor:pointer;}
+.review-foot{display:flex;justify-content:space-between;align-items:center;margin-top:.75rem;padding-top:.75rem;border-top:1px solid var(--border);font-size:.7rem;color:var(--text2);}
+/* LEADERBOARD */
+.tech-rank{display:flex;align-items:center;gap:12px;padding:.85rem 1rem;background:var(--card);border:1px solid var(--border);border-radius:12px;margin-bottom:.55rem;transition:.2s;}
+.tech-rank:hover{border-color:var(--border2);}
+.rank-num{font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:800;width:28px;text-align:center;flex-shrink:0;}
+.rank-av{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;}
+.rank-info{flex:1;}
+.rank-name{font-size:.85rem;font-weight:600;}
+.rank-spec{font-size:.7rem;color:var(--text2);}
+.rank-stars{display:flex;gap:3px;align-items:center;font-size:.78rem;margin-left:auto;flex-shrink:0;}
+/* OVERALL SCORE */
+.score-big{font-family:'Syne',sans-serif;font-size:3.5rem;font-weight:800;color:var(--gold);line-height:1;}
+.score-out{font-size:.85rem;color:var(--text2);}
+/* FEEDBACK REQUEST BANNER */
+.fb-banner{background:linear-gradient(135deg,rgba(212,168,67,.1),rgba(31,212,180,.08));border:1px solid rgba(212,168,67,.3);border-radius:12px;padding:.9rem 1.1rem;margin-bottom:.75rem;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+.fb-banner-txt{font-size:.8rem;font-weight:600;}
+.fb-banner-sub{font-size:.7rem;color:var(--text2);margin-top:2px;}
+/* MAP */
+.map-wrap{border-radius:12px;overflow:hidden;border:1px solid var(--border);margin-bottom:.9rem;background:var(--card);}
+.map-wrap iframe{display:block;width:100%;height:220px;border:none;}
+.addr-search{display:flex;gap:6px;margin-bottom:.75rem;}
+.addr-search input{flex:1;}
+.gps-pill{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:99px;border:1px solid var(--border);background:transparent;color:var(--text2);font-size:.74rem;cursor:pointer;transition:.2s;font-family:inherit;}
+.gps-pill:hover{border-color:var(--sky);color:var(--sky);background:var(--sky-dim);}
+.gps-pill.loading{border-color:var(--amber);color:var(--amber);}
+.gps-pill.got{border-color:var(--teal);color:var(--teal);background:var(--teal-dim);}
+.coord-badge{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:8px;background:var(--card2);border:1px solid var(--border);font-size:.72rem;color:var(--text2);font-family:monospace;}
+.coord-badge span{color:var(--teal);}
+@media(max-width:768px){
+  :root{--sb:240px;}
+  .sidebar{position:fixed;top:0;left:0;bottom:0;z-index:90;transform:translateX(-100%);box-shadow:4px 0 24px rgba(0,0,0,.4);}
+  .rtl .sidebar{left:auto;right:0;transform:translateX(100%);}
+  .sidebar.open{transform:translateX(0);}
+  .sb-close{display:block;}
+  .sb-overlay.open{display:block;}
+  .hamburger{display:flex;}
+  .bottom-nav{display:flex;}
+  .content{padding:.9rem .9rem 70px;}
+  .metrics{grid-template-columns:repeat(auto-fit,minmax(130px,1fr));}
+  .row2{grid-template-columns:1fr;}
+  .grid3{grid-template-columns:1fr 1fr;}
+  .m-val{font-size:1.6rem;}
+  .ph-title{font-size:1.15rem;}
+  table th:nth-child(4),table td:nth-child(4),
+  table th:nth-child(5),table td:nth-child(5){display:none;}
+  .search-input{width:120px;}
+  .review-ratings{gap:.4rem;}
+}
+@media(max-width:480px){
+  .grid3{grid-template-columns:1fr;}
+  .metrics{grid-template-columns:1fr 1fr;}
+}
+`;
+const styleEl=document.createElement('style');
+styleEl.textContent=css;
+document.head.appendChild(styleEl);
+
+/* ─── TINY COMPONENTS ─── */
+function Toast({toast}){
+  if(!toast)return null;
+  const icons={success:'✅',error:'❌',info:'ℹ️',warn:'⚠️'};
+  return React.createElement('div',{className:`toast ${toast.type||'info'}`},icons[toast.type]||'ℹ️',React.createElement('span',null,toast.msg));
+}
+function Modal({open,onClose,title,wide,children}){
+  if(!open)return null;
+  return React.createElement('div',{className:'overlay',onClick:e=>{if(e.target===e.currentTarget)onClose();}},
+    React.createElement('div',{className:'modal'+(wide?' modal-wide':'')},
+      React.createElement('div',{className:'modal-head'},
+        React.createElement('span',{className:'modal-title'},title),
+        React.createElement('button',{className:'x-btn',onClick:onClose},'✕')
+      ),children
+    )
+  );
+}
+function F({label,children}){return React.createElement('div',{className:'fg'},React.createElement('label',null,label),children);}
+function R2({children}){return React.createElement('div',{className:'row2'},children);}
+
+/* ─── STAR SELECTOR ─── */
+function StarSelector({value,onChange,size='1.3rem'}){
+  const [hover,setHover]=useState(0);
+  return React.createElement('div',{className:'stars-row'},
+    [1,2,3,4,5].map(i=>
+      React.createElement('span',{key:i,
+        style:{fontSize:size,cursor:'pointer',transition:'.15s',userSelect:'none'},
+        onMouseEnter:()=>setHover(i),
+        onMouseLeave:()=>setHover(0),
+        onClick:()=>onChange(i)
+      },(hover||value)>=i?'⭐':'☆')
+    )
+  );
+}
+
+/* ─── STAR DISPLAY ─── */
+function StarDisplay({value,size='.85rem'}){
+  const full=Math.floor(value);
+  const half=value-full>=0.5;
+  return React.createElement('span',{style:{fontSize:size,lineHeight:1}},
+    '⭐'.repeat(full)+(half?'✨':'')
+  );
+}
+
+/* ─── LOCATION MODAL ─── */
+function LocationModal({client,onSave,onClose,ar,t}){
+  const [searchVal,setSearchVal]=useState(client.address||'');
+  const [lat,setLat]=useState(client.lat||null);
+  const [lng,setLng]=useState(client.lng||null);
+  const [addr,setAddr]=useState(client.address||'');
+  const [gpsState,setGpsState]=useState('idle');
+  const [mapKey,setMapKey]=useState(0);
+  const mapSrc=useMemo(()=>{
+    if(lat&&lng)return`https://www.openstreetmap.org/export/embed.html?bbox=${lng-.012},${lat-.012},${lng+.012},${lat+.012}&layer=mapnik&marker=${lat},${lng}`;
+    return`https://www.openstreetmap.org/export/embed.html?bbox=35.87,31.94,35.96,32.0&layer=mapnik`;
+  },[lat,lng,mapKey]);
+  function getGPS(){
+    if(!navigator.geolocation){alert(t('Not supported','غير مدعوم'));return;}
+    setGpsState('loading');
+    navigator.geolocation.getCurrentPosition(pos=>{
+      const la=parseFloat(pos.coords.latitude.toFixed(6));
+      const ln=parseFloat(pos.coords.longitude.toFixed(6));
+      setLat(la);setLng(ln);setGpsState('got');setMapKey(k=>k+1);
+      fetch(`https://nominatim.openstreetmap.org/reverse?lat=${la}&lon=${ln}&format=json`)
+        .then(r=>r.json()).then(d=>{const a=d.display_name||`${la}, ${ln}`;setAddr(a);setSearchVal(a);})
+        .catch(()=>{setAddr(`${la}, ${ln}`);setSearchVal(`${la}, ${ln}`);});
+    },err=>{setGpsState('error');alert(t('Error: ','خطأ: ')+err.message);});
+  }
+  function searchAddress(){
+    if(!searchVal.trim())return;
+    fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(searchVal)}&format=json&limit=1`)
+      .then(r=>r.json()).then(d=>{
+        if(d&&d[0]){const la=parseFloat(parseFloat(d[0].lat).toFixed(6));const ln=parseFloat(parseFloat(d[0].lon).toFixed(6));setLat(la);setLng(ln);setAddr(d[0].display_name);setMapKey(k=>k+1);}
+        else alert(t('Not found','غير موجود'));
+      }).catch(()=>alert(t('Search failed','فشل البحث')));
+  }
+  return React.createElement(Modal,{open:true,onClose,title:t('Set Client Location','تحديد الموقع'),wide:true},
+    React.createElement('div',{className:'addr-search'},
+      React.createElement('div',{className:'fg',style:{flex:1,margin:0}},React.createElement('input',{value:searchVal,onChange:e=>setSearchVal(e.target.value),placeholder:t('Search address…','ابحث…'),onKeyDown:e=>e.key==='Enter'&&searchAddress()})),
+      React.createElement('button',{className:'btn btn-sky btn-sm',onClick:searchAddress},t('Search','بحث'))
+    ),
+    React.createElement('div',{style:{display:'flex',gap:8,marginBottom:'.85rem',flexWrap:'wrap',alignItems:'center'}},
+      React.createElement('button',{className:'gps-pill'+(gpsState==='loading'?' loading':gpsState==='got'?' got':''),onClick:getGPS,disabled:gpsState==='loading'},
+        gpsState==='loading'?t('Locating…','جارٍ…'):gpsState==='got'?t('✓ GPS Located','✓ تم'):t('📍 Use My Location','📍 موقعي')
+      ),
+      lat&&lng&&React.createElement('div',{className:'coord-badge'},'📌 ',React.createElement('span',null,lat.toFixed(4)),', ',React.createElement('span',null,lng.toFixed(4)))
+    ),
+    React.createElement('div',{className:'map-wrap'},React.createElement('iframe',{key:mapKey,src:mapSrc,title:'map',loading:'lazy',referrerPolicy:'no-referrer'})),
+    addr&&React.createElement('div',{style:{fontSize:'.74rem',color:'var(--text2)',marginBottom:'.85rem',padding:'.5rem .8rem',background:'var(--card2)',borderRadius:8,border:'1px solid var(--border)'}},'📍 ',addr),
+    React.createElement('button',{className:'btn btn-gold',style:{width:'100%',padding:'11px'},onClick:()=>{onSave({address:addr,lat,lng});onClose();},disabled:!lat||!lng},t('Save Location','حفظ الموقع'))
+  );
+}
+
+/* ═══════════════════════════════════
+   SIMPLE HASH (for demo password storage)
+═══════════════════════════════════ */
+function hashPw(pw){
+  let h=0;
+  for(let i=0;i<pw.length;i++){h=(h<<5)-h+pw.charCodeAt(i);h|=0;}
+  return 'h'+h;
+}
+
+/* ═══════════════════════════════════
+   AUTH SCREEN (Login / Setup / Forgot)
+═══════════════════════════════════ */
+function AuthScreen({users,setUsersList,clients,setClients,lang,setLang,t,ar,onLogin,showToast,COLORS,SECTORS,SECTORS_AR,EMOJIS}){
+  const [mode,setMode]=useState('login'); // login | setup | forgot | reset-sent | signup
+  const [email,setEmail]=useState('');
+  const [password,setPassword]=useState('');
+  const [newPw,setNewPw]=useState('');
+  const [confirmPw,setConfirmPw]=useState('');
+  const [error,setError]=useState('');
+  const [pendingUser,setPendingUser]=useState(null); // user found mid-flow
+
+  /* Signup form state */
+  const [suName,setSuName]=useState('');
+  const [suEmail,setSuEmail]=useState('');
+  const [suPhone,setSuPhone]=useState('');
+  const [suSector,setSuSector]=useState('');
+  const [suContact,setSuContact]=useState('');
+  const [suPw,setSuPw]=useState('');
+  const [suPwConfirm,setSuPwConfirm]=useState('');
+  const [suEmoji,setSuEmoji]=useState('🏢');
+  const [suColor,setSuColor]=useState('gold');
+
+  function getClientNameFor(u){return null;}
+
+  function findUserByEmail(em){
+    return users.find(u=>u.email.toLowerCase()===em.trim().toLowerCase());
+  }
+
+  function handleLoginSubmit(){
+    setError('');
+    const u=findUserByEmail(email);
+    if(!u){setError(t('No account found with this email','لا يوجد حساب بهذا البريد الإلكتروني'));return;}
+    if(u.firstLogin||!u.password){
+      setPendingUser(u);
+      setMode('setup');
+      return;
+    }
+    if(hashPw(password)!==u.password){setError(t('Incorrect password','كلمة المرور غير صحيحة'));return;}
+    onLogin(u);
+  }
+
+  function handleSetupSubmit(){
+    setError('');
+    if(newPw.length<4){setError(t('Password must be at least 4 characters','يجب أن تكون كلمة المرور 4 أحرف على الأقل'));return;}
+    if(newPw!==confirmPw){setError(t('Passwords do not match','كلمتا المرور غير متطابقتين'));return;}
+    const updated={...pendingUser,password:hashPw(newPw),firstLogin:false};
+    setUsersList(prev=>prev.map(u=>u.id===updated.id?updated:u));
+    showToast(t('Password set! Logging you in…','تم تعيين كلمة المرور! تسجيل الدخول…'),'success');
+    onLogin(updated);
+  }
+
+  function handleForgotSubmit(){
+    setError('');
+    const u=findUserByEmail(email);
+    if(!u){setError(t('No account found with this email','لا يوجد حساب بهذا البريد الإلكتروني'));return;}
+    /* Demo: reset firstLogin so they can set a new password immediately */
+    setUsersList(prev=>prev.map(x=>x.id===u.id?{...x,firstLogin:true,password:null}:x));
+    setMode('reset-sent');
+  }
+
+  function handleSignupSubmit(){
+    setError('');
+    if(!suName.trim()){setError(t('Enter your company / client name','أدخل اسم الشركة / العميل'));return;}
+    if(!suEmail.trim()||!suEmail.includes('@')){setError(t('Enter a valid email','أدخل بريداً إلكترونياً صحيحاً'));return;}
+    if(!suContact.trim()){setError(t('Enter a contact person name','أدخل اسم المسؤول'));return;}
+    if(!suPhone.trim()){setError(t('Enter a phone number','أدخل رقم الهاتف'));return;}
+    if(suPw.length<4){setError(t('Password must be at least 4 characters','يجب أن تكون كلمة المرور 4 أحرف على الأقل'));return;}
+    if(suPw!==suPwConfirm){setError(t('Passwords do not match','كلمتا المرور غير متطابقتين'));return;}
+    const emailLower=suEmail.trim().toLowerCase();
+    if(users.some(u=>u.email.toLowerCase()===emailLower)){setError(t('This email is already registered. Try signing in instead.','هذا البريد مسجل بالفعل. حاول تسجيل الدخول.'));return;}
+
+    const ncId='c'+Date.now();
+    const nc={id:ncId,name:suName.trim(),nameAr:suName.trim(),sector:suSector||'General',sectorAr:suSector||'عام',contact:suContact.trim(),phone:suPhone.trim(),email:suEmail.trim(),color:suColor,emoji:suEmoji,address:'',lat:null,lng:null};
+    setClients(prev=>[...prev,nc]);
+
+    const nu={id:'u'+Date.now(),role:'client',name:suContact.trim(),nameAr:suContact.trim(),emoji:suEmoji,color:suColor,clientId:ncId,techId:null,email:suEmail.trim(),password:hashPw(suPw),firstLogin:false,justSignedUp:true};
+    setUsersList(prev=>[...prev,nu]);
+
+    showToast(t('Welcome to FaciliCore Pro! 🎉','مرحباً بك في فاسيليكور برو! 🎉'),'success');
+    onLogin(nu);
+  }
+
+  return React.createElement('div',{style:{minHeight:'100vh',display:'flex',alignItems:'center',justifyContent:'center',padding:'1.5rem'}},
+    React.createElement('div',{style:{width:'100%',maxWidth:400}},
+      React.createElement('div',{style:{fontFamily:"'Syne',sans-serif",fontSize:'1.9rem',fontWeight:800,color:'var(--gold)',marginBottom:'.2rem'}},'Facili',React.createElement('span',{style:{color:'var(--teal)'}},'Core'),' Pro'),
+      React.createElement('div',{style:{fontSize:'.78rem',color:'var(--text2)',marginBottom:'1.75rem'}},t('Integrated Facility Management Platform','منصة إدارة المرافق المتكاملة')),
+      React.createElement('div',{style:{background:'var(--surface)',border:'1px solid var(--border)',borderRadius:18,padding:'1.6rem'}},
+
+        /* ── LOGIN MODE ── */
+        mode==='login'&&React.createElement('div',null,
+          React.createElement('div',{style:{fontSize:'1rem',fontWeight:600,marginBottom:'.3rem'}},t('Sign In','تسجيل الدخول')),
+          React.createElement('div',{style:{fontSize:'.74rem',color:'var(--text2)',marginBottom:'1.25rem'}},t('Enter your email and password to continue','أدخل بريدك الإلكتروني وكلمة المرور للمتابعة')),
+          React.createElement(F,{label:t('Email Address','البريد الإلكتروني')},
+            React.createElement('input',{type:'email',value:email,onChange:e=>setEmail(e.target.value),placeholder:'name@company.com',onKeyDown:e=>e.key==='Enter'&&handleLoginSubmit()})
+          ),
+          React.createElement(F,{label:t('Password','كلمة المرور')},
+            React.createElement('input',{type:'password',value:password,onChange:e=>setPassword(e.target.value),placeholder:'••••••••',onKeyDown:e=>e.key==='Enter'&&handleLoginSubmit()})
+          ),
+          error&&React.createElement('div',{style:{color:'var(--rose)',fontSize:'.74rem',marginBottom:'.85rem',padding:'.5rem .75rem',background:'var(--rose-dim)',borderRadius:8,border:'1px solid rgba(240,96,128,.3)'}},'⚠️ ',error),
+          React.createElement('button',{className:'btn btn-gold',style:{width:'100%',padding:'11px'},onClick:handleLoginSubmit},t('Sign In','تسجيل الدخول')),
+          React.createElement('div',{style:{textAlign:'center',marginTop:'.9rem'}},
+            React.createElement('span',{style:{color:'var(--sky)',fontSize:'.76rem',cursor:'pointer'},onClick:()=>{setMode('forgot');setError('');}},t('Forgot password?','نسيت كلمة المرور؟'))
+          ),
+          React.createElement('div',{style:{textAlign:'center',marginTop:'1rem',padding:'.85rem',background:'var(--card2)',border:'1px solid var(--border)',borderRadius:10}},
+            React.createElement('div',{style:{fontSize:'.74rem',color:'var(--text2)',marginBottom:6}},t('New client? Create your account','عميل جديد؟ أنشئ حسابك')),
+            React.createElement('button',{className:'btn btn-sky',style:{width:'100%',padding:'9px',justifyContent:'center'},onClick:()=>{setMode('signup');setError('');}},
+              '✦ ',t('Sign Up as Client','إنشاء حساب عميل')
+            )
+          ),
+          React.createElement('div',{style:{marginTop:'1.1rem',padding:'.75rem .9rem',background:'var(--card2)',border:'1px solid var(--border)',borderRadius:10,fontSize:'.7rem',color:'var(--text2)',lineHeight:1.7}},
+            React.createElement('div',{style:{fontWeight:600,marginBottom:4,color:'var(--text)'}},t('Demo accounts (first login):','حسابات تجريبية (أول تسجيل دخول):')),
+            t('Try ','جرّب '),React.createElement('strong',{style:{color:'var(--gold)'}},'admin@faciliccore.com'),t(' — set any password on first try.',' — عيّن أي كلمة مرور في المحاولة الأولى.')
+          )
+        ),
+
+        /* ── FIRST-LOGIN SETUP MODE ── */
+        mode==='setup'&&React.createElement('div',null,
+          React.createElement('div',{style:{fontSize:'1rem',fontWeight:600,marginBottom:'.3rem'}},'👋 ',t('Welcome! Set Your Password','مرحباً! عيّن كلمة المرور')),
+          React.createElement('div',{style:{fontSize:'.74rem',color:'var(--text2)',marginBottom:'1.25rem',lineHeight:1.6}},
+            t('This is your first time signing in. Create a password for: ','هذه أول مرة تسجل دخولك. أنشئ كلمة مرور لـ: '),
+            React.createElement('strong',{style:{color:'var(--gold)'}},pendingUser?.email)
+          ),
+          React.createElement(F,{label:t('New Password','كلمة المرور الجديدة')},
+            React.createElement('input',{type:'password',value:newPw,onChange:e=>setNewPw(e.target.value),placeholder:t('At least 4 characters','4 أحرف على الأقل')})
+          ),
+          React.createElement(F,{label:t('Confirm Password','تأكيد كلمة المرور')},
+            React.createElement('input',{type:'password',value:confirmPw,onChange:e=>setConfirmPw(e.target.value),placeholder:'••••••••',onKeyDown:e=>e.key==='Enter'&&handleSetupSubmit()})
+          ),
+          error&&React.createElement('div',{style:{color:'var(--rose)',fontSize:'.74rem',marginBottom:'.85rem',padding:'.5rem .75rem',background:'var(--rose-dim)',borderRadius:8,border:'1px solid rgba(240,96,128,.3)'}},'⚠️ ',error),
+          React.createElement('button',{className:'btn btn-gold',style:{width:'100%',padding:'11px'},onClick:handleSetupSubmit},t('Set Password & Sign In','تعيين كلمة المرور وتسجيل الدخول')),
+          React.createElement('div',{style:{textAlign:'center',marginTop:'.9rem'}},
+            React.createElement('span',{style:{color:'var(--text2)',fontSize:'.76rem',cursor:'pointer'},onClick:()=>{setMode('login');setPendingUser(null);setError('');}},t('← Back to login','← العودة لتسجيل الدخول'))
+          )
+        ),
+
+        /* ── FORGOT PASSWORD MODE ── */
+        mode==='forgot'&&React.createElement('div',null,
+          React.createElement('div',{style:{fontSize:'1rem',fontWeight:600,marginBottom:'.3rem'}},'🔑 ',t('Reset Your Password','إعادة تعيين كلمة المرور')),
+          React.createElement('div',{style:{fontSize:'.74rem',color:'var(--text2)',marginBottom:'1.25rem',lineHeight:1.6}},t('Enter your email and we will let you set a new password.','أدخل بريدك الإلكتروني وسنتيح لك تعيين كلمة مرور جديدة.')),
+          React.createElement(F,{label:t('Email Address','البريد الإلكتروني')},
+            React.createElement('input',{type:'email',value:email,onChange:e=>setEmail(e.target.value),placeholder:'name@company.com',onKeyDown:e=>e.key==='Enter'&&handleForgotSubmit()})
+          ),
+          error&&React.createElement('div',{style:{color:'var(--rose)',fontSize:'.74rem',marginBottom:'.85rem',padding:'.5rem .75rem',background:'var(--rose-dim)',borderRadius:8,border:'1px solid rgba(240,96,128,.3)'}},'⚠️ ',error),
+          React.createElement('button',{className:'btn btn-gold',style:{width:'100%',padding:'11px'},onClick:handleForgotSubmit},t('Send Reset Link','إرسال رابط الإعادة')),
+          React.createElement('div',{style:{textAlign:'center',marginTop:'.9rem'}},
+            React.createElement('span',{style:{color:'var(--text2)',fontSize:'.76rem',cursor:'pointer'},onClick:()=>{setMode('login');setError('');}},t('← Back to login','← العودة لتسجيل الدخول'))
+          )
+        ),
+
+        /* ── RESET SENT CONFIRMATION ── */
+        mode==='reset-sent'&&React.createElement('div',{style:{textAlign:'center',padding:'1rem 0'}},
+          React.createElement('div',{style:{fontSize:'2.5rem',marginBottom:'.75rem'}},'📧'),
+          React.createElement('div',{style:{fontSize:'1.05rem',fontWeight:700,marginBottom:'.5rem',color:'var(--teal)'}},t('Almost done!','تقريباً انتهينا!')),
+          React.createElement('div',{style:{fontSize:'.8rem',color:'var(--text2)',lineHeight:1.7,marginBottom:'1.25rem'}},
+            t('For this demo, you can set a new password right away — just sign in again with your email.','لهذا العرض التجريبي، يمكنك تعيين كلمة مرور جديدة فوراً — فقط سجل دخولك مرة أخرى ببريدك الإلكتروني.')
+          ),
+          React.createElement('button',{className:'btn btn-gold',style:{width:'100%',padding:'11px'},onClick:()=>{setMode('login');setPassword('');}},t('Back to Sign In','العودة لتسجيل الدخول'))
+        ),
+
+        /* ── SIGNUP MODE (Client self-registration) ── */
+        mode==='signup'&&React.createElement('div',null,
+          React.createElement('div',{style:{fontSize:'1rem',fontWeight:600,marginBottom:'.3rem'}},'✦ ',t('Create Client Account','إنشاء حساب عميل')),
+          React.createElement('div',{style:{fontSize:'.74rem',color:'var(--text2)',marginBottom:'1.15rem',lineHeight:1.6}},t('Sign up instantly and start submitting service requests right away.','سجّل فوراً وابدأ بإرسال طلبات الخدمة على الفور.')),
+          React.createElement(R2,null,
+            React.createElement(F,{label:t('Company / Client Name *','اسم الشركة / العميل *')},React.createElement('input',{value:suName,onChange:e=>setSuName(e.target.value),placeholder:t('e.g. Al-Rashid Group','مثال: مجموعة الراشد')})),
+            React.createElement(F,{label:t('Sector','القطاع')},
+              React.createElement('select',{value:suSector,onChange:e=>setSuSector(e.target.value)},
+                React.createElement('option',{value:''},t('Select…','اختر…')),
+                SECTORS.map((s,i)=>React.createElement('option',{key:s,value:s},ar?SECTORS_AR[i]:s))
+              )
+            )
+          ),
+          React.createElement(R2,null,
+            React.createElement(F,{label:t('Contact Person *','اسم المسؤول *')},React.createElement('input',{value:suContact,onChange:e=>setSuContact(e.target.value),placeholder:t('Full name','الاسم الكامل')})),
+            React.createElement(F,{label:t('Phone *','الهاتف *')},React.createElement('input',{value:suPhone,onChange:e=>setSuPhone(e.target.value),placeholder:'+962…'}))
+          ),
+          React.createElement(F,{label:t('Email Address *','البريد الإلكتروني *')},React.createElement('input',{type:'email',value:suEmail,onChange:e=>setSuEmail(e.target.value),placeholder:'name@company.com'})),
+          React.createElement(R2,null,
+            React.createElement(F,{label:t('Password *','كلمة المرور *')},React.createElement('input',{type:'password',value:suPw,onChange:e=>setSuPw(e.target.value),placeholder:t('At least 4 characters','4 أحرف على الأقل')})),
+            React.createElement(F,{label:t('Confirm Password *','تأكيد كلمة المرور *')},React.createElement('input',{type:'password',value:suPwConfirm,onChange:e=>setSuPwConfirm(e.target.value),placeholder:'••••••••',onKeyDown:e=>e.key==='Enter'&&handleSignupSubmit()}))
+          ),
+          React.createElement(R2,null,
+            React.createElement(F,{label:t('Icon','الرمز')},
+              React.createElement('select',{value:suEmoji,onChange:e=>setSuEmoji(e.target.value)},EMOJIS.map(em=>React.createElement('option',{key:em,value:em},em)))
+            ),
+            React.createElement(F,{label:t('Color','اللون')},
+              React.createElement('select',{value:suColor,onChange:e=>setSuColor(e.target.value)},Object.keys(COLORS).map(k=>React.createElement('option',{key:k,value:k},k)))
+            )
+          ),
+          error&&React.createElement('div',{style:{color:'var(--rose)',fontSize:'.74rem',marginBottom:'.85rem',padding:'.5rem .75rem',background:'var(--rose-dim)',borderRadius:8,border:'1px solid rgba(240,96,128,.3)'}},'⚠️ ',error),
+          React.createElement('button',{className:'btn btn-gold',style:{width:'100%',padding:'11px'},onClick:handleSignupSubmit},t('Create Account & Sign In','إنشاء الحساب وتسجيل الدخول')),
+          React.createElement('div',{style:{textAlign:'center',marginTop:'.9rem'}},
+            React.createElement('span',{style:{color:'var(--text2)',fontSize:'.76rem',cursor:'pointer'},onClick:()=>{setMode('login');setError('');}},t('← Already have an account? Sign in','← لديك حساب؟ سجّل الدخول'))
+          )
+        )
+      ),
+
+      mode!=='reset-sent'&&React.createElement('div',{style:{display:'flex',justifyContent:'center',gap:6,marginTop:'1rem'}},
+        ['en','ar'].map(l=>React.createElement('button',{key:l,
+          style:{border:'1px solid var(--border)',borderRadius:99,padding:'5px 14px',cursor:'pointer',background:lang===l?'var(--gold)':'transparent',color:lang===l?'#07090f':'var(--text2)',fontFamily:'inherit',fontSize:'.72rem',fontWeight:500},
+          onClick:()=>setLang(l)},l==='en'?'EN':'عربي'))
+      )
+    )
+  );
+}
+
+/* ═══════════════════════════════════
+   MAIN APP
+═══════════════════════════════════ */
+function App(){
+  const [lang,setLangState]=useState(ld('lang','en'));
+  const [clients,setClients]=useState(ld('clients',SEED.clients));
+  const [technicians,setTechs]=useState(ld('technicians',SEED.technicians));
+  const [requests,setRequests]=useState(ld('requests',SEED.requests));
+  const [users,setUsersList]=useState(ld('users',SEED.users));
+  const [feedbacks,setFeedbacks]=useState(ld('feedbacks',SEED.feedbacks));
+  const [currentUser,setCurrentUser]=useState(null);
+  const [page,setPage]=useState('dashboard');
+  const [toast,setToast]=useState(null);
+  const toastRef=useRef();
+  const [notifOpen,setNotifOpen]=useState(false);
+  const [reqFilter,setReqFilter]=useState('all');
+  const [reqSearch,setReqSearch]=useState('');
+  const [modal,setModal]=useState(null);
+  const [editId,setEditId]=useState(null);
+  const [sidebarOpen,setSidebarOpen]=useState(false);
+  const [locationClient,setLocationClient]=useState(null);
+  const [feedbackReqId,setFeedbackReqId]=useState(null);
+  const [viewPhoto,setViewPhoto]=useState(null);
+
+  const ar=lang==='ar';
+  const t=(en,arabic)=>ar?arabic:en;
+
+  function setLang(l){
+    setLangState(l);sv('lang',l);
+    document.body.className=l==='ar'?'rtl':'';
+    document.documentElement.setAttribute('dir',l==='ar'?'rtl':'ltr');
+  }
+  useEffect(()=>{document.body.className=ar?'rtl':'';document.documentElement.setAttribute('dir',ar?'rtl':'ltr');},[ar]);
+  useEffect(()=>{sv('clients',clients);},[clients]);
+  useEffect(()=>{sv('technicians',technicians);},[technicians]);
+  useEffect(()=>{sv('requests',requests);},[requests]);
+  useEffect(()=>{sv('feedbacks',feedbacks);},[feedbacks]);
+  useEffect(()=>{sv('users',users);},[users]);
+
+  function showToast(msg,type='success'){setToast({msg,type});clearTimeout(toastRef.current);toastRef.current=setTimeout(()=>setToast(null),3400);}
+  function getClient(id){return clients.find(c=>c.id===id);}
+  function getTech(id){return technicians.find(t=>t.id===id);}
+  function getFeedback(reqId){return feedbacks.find(f=>f.requestId===reqId);}
+  function myRequests(){
+    if(!currentUser)return[];
+    if(currentUser.role==='admin')return requests;
+    if(currentUser.role==='client')return requests.filter(r=>r.clientId===currentUser.clientId);
+    if(currentUser.role==='tech')return requests.filter(r=>r.techId===currentUser.techId);
+    return[];
+  }
+  function nextId(){return 'FC-'+(1100+requests.length+Math.floor(Math.random()*9));}
+  function today(){return new Date().toISOString().split('T')[0];}
+  function svcLabel(k){const s=SVC[k];if(!s)return k;return`${s.icon} ${ar?s.ar:s.en}`;}
+  function statusBadge(st){const s=STATUS[st]||STATUS.pending;return React.createElement('span',{className:'badge',style:{background:s.bg,color:s.color}},ar?s.ar:s.en);}
+  function priBadge(p){const s=PRIORITY[p]||PRIORITY.medium;return React.createElement('span',{style:{color:s.color,fontSize:'.7rem',fontWeight:700}},ar?s.ar:s.en);}
+
+  /* Average rating for a tech */
+  function techAvgRating(techId){
+    const fbs=feedbacks.filter(f=>f.techId===techId&&f.visible);
+    if(!fbs.length)return null;
+    const avg=fbs.reduce((a,f)=>(a+(f.techRating+f.serviceRating+f.responseRating)/3),0)/fbs.length;
+    return Math.round(avg*10)/10;
+  }
+
+  /* Requests that are done but have no feedback yet (for current client) */
+  function pendingFeedbackRequests(){
+    if(currentUser?.role!=='client')return[];
+    return myRequests().filter(r=>r.status==='done'&&!getFeedback(r.id));
+  }
+
+  const pendingHi=requests.filter(r=>r.priority==='high'&&r.status==='pending');
+  const pendingFB=pendingFeedbackRequests();
+  const newSignups=currentUser?.role==='admin'?users.filter(u=>u.role==='client'&&u.justSignedUp):[];
+  const allNotifs=[
+    ...(currentUser?.role==='admin'?newSignups.map(u=>({id:'su_'+u.id,title:t('New client signed up: ','عميل جديد سجل: ')+(ar?(u.nameAr||u.name):u.name),sub:u.email,type:'signup',userId:u.id})):[]),
+    ...pendingFB.map(r=>({id:'fb_'+r.id,title:t('Rate completed job: ','قيّم العمل المنجز: ')+r.id,sub:svcLabel(r.service)+' — '+r.location,type:'feedback',reqId:r.id})),
+    ...pendingHi.slice(0,3).map(r=>({id:r.id,title:t('High Priority: ','أولوية عالية: ')+r.id,sub:svcLabel(r.service)+' — '+r.location,type:'request'})),
+  ];
+
+  function navigate(p){setPage(p);setSidebarOpen(false);}
+
+  /* ── LOGIN ── */
+  if(!currentUser){
+    return React.createElement(AuthScreen,{
+      users,setUsersList,clients,setClients,lang,setLang,t,ar,
+      onLogin:(u)=>{setCurrentUser(u);setPage('dashboard');},
+      showToast,COLORS,SECTORS,SECTORS_AR,EMOJIS
+    });
+  }
+
+  /* ── NAV ── */
+  const navDefs={
+    admin:[
+      {id:'dashboard',icon:'📊',en:'Dashboard',ar:'لوحة التحكم'},
+      {id:'requests',icon:'📋',en:'Work Orders',ar:'أوامر العمل',badge:pendingHi.length||null},
+      {id:'services',icon:'🔧',en:'Services',ar:'الخدمات'},
+      {id:'clients',icon:'🏢',en:'Clients',ar:'العملاء'},
+      {id:'technicians',icon:'👷',en:'Technicians',ar:'الفنيون'},
+      {id:'reviews',icon:'⭐',en:'Reviews',ar:'التقييمات'},
+      {id:'profile',icon:'👤',en:'Profile',ar:'ملفي'},
+    ],
+    client:[
+      {id:'dashboard',icon:'📊',en:'Dashboard',ar:'لوحة التحكم'},
+      {id:'requests',icon:'📋',en:'My Requests',ar:'طلباتي'},
+      {id:'services',icon:'🔧',en:'Services',ar:'الخدمات'},
+      {id:'reviews',icon:'⭐',en:'Reviews',ar:'التقييمات'},
+      {id:'profile',icon:'👤',en:'Profile',ar:'ملفي'},
+    ],
+    tech:[
+      {id:'dashboard',icon:'📊',en:'Dashboard',ar:'لوحة التحكم'},
+      {id:'requests',icon:'📋',en:'My Jobs',ar:'مهامي'},
+      {id:'reviews',icon:'⭐',en:'My Reviews',ar:'تقييماتي'},
+      {id:'profile',icon:'👤',en:'Profile',ar:'ملفي'},
+    ],
+  };
+  const navItems=navDefs[currentUser.role]||[];
+
+  const sidebar=React.createElement('aside',{className:'sidebar'+(sidebarOpen?' open':'')},
+    React.createElement('div',{className:'sb-logo'},
+      React.createElement('div',null,'Facili',React.createElement('span',null,'Core'),' Pro',React.createElement('sub',null,'Integrated FM')),
+      React.createElement('button',{className:'sb-close',onClick:()=>setSidebarOpen(false)},'✕')
+    ),
+    React.createElement('div',{className:'sb-user'},
+      React.createElement('div',{className:'avatar',style:{width:34,height:34,fontSize:'1rem',background:COLORS[currentUser.color]+'22',color:COLORS[currentUser.color]}},currentUser.emoji),
+      React.createElement('div',{className:'sb-info'},
+        React.createElement('div',{className:'sb-name'},ar?currentUser.nameAr:currentUser.name),
+        React.createElement('div',{className:'sb-role'},t(ROLES[currentUser.role].en,ROLES[currentUser.role].ar)),
+        currentUser.clientId&&React.createElement('div',{className:'sb-badge'},ar?(getClient(currentUser.clientId)?.nameAr||getClient(currentUser.clientId)?.name):getClient(currentUser.clientId)?.name)
+      )
+    ),
+    React.createElement('nav',{className:'sb-nav'},
+      navItems.map(n=>
+        React.createElement('div',{key:n.id,className:'nav-item'+(page===n.id?' active':''),onClick:()=>navigate(n.id)},
+          React.createElement('span',{className:'nav-icon'},n.icon),
+          React.createElement('span',null,ar?n.ar:n.en),
+          n.badge&&React.createElement('span',{className:'nav-badge'},n.badge)
+        )
+      )
+    ),
+    React.createElement('div',{className:'sb-foot'},
+      React.createElement('button',{className:'btn-logout',onClick:()=>{setCurrentUser(null);setPage('dashboard');}},t('⬅ Logout','⬅ تسجيل خروج'))
+    )
+  );
+
+  const pageTitles={dashboard:t('Dashboard','لوحة التحكم'),requests:t('Work Orders','أوامر العمل'),services:t('Services','الخدمات'),clients:t('Clients','العملاء'),technicians:t('Technicians','الفنيون'),reviews:t('Reviews & Ratings','التقييمات والآراء'),profile:t('Profile','ملفي')};
+
+  const topbar=React.createElement('div',{className:'topbar'},
+    React.createElement('div',{className:'tb-left'},
+      React.createElement('button',{className:'hamburger',onClick:()=>setSidebarOpen(o=>!o)},'☰'),
+      React.createElement('div',{className:'tb-title'},pageTitles[page]||'')
+    ),
+    React.createElement('div',{className:'tb-right'},
+      React.createElement('div',{style:{position:'relative'}},
+        React.createElement('button',{className:'icon-btn',onClick:()=>setNotifOpen(o=>!o)},
+          '🔔',allNotifs.length>0&&React.createElement('span',{className:'notif-dot'})
+        ),
+        notifOpen&&React.createElement('div',{className:'notif-panel'},
+          React.createElement('div',{className:'notif-head'},t('Notifications','الإشعارات'),' (',allNotifs.length,')'),
+          allNotifs.length?allNotifs.map(n=>React.createElement('div',{key:n.id,className:'notif-item',
+            onClick:()=>{
+              setNotifOpen(false);
+              if(n.type==='feedback'){setFeedbackReqId(n.reqId);setModal({type:'feedback'});}
+              else if(n.type==='signup'){setUsersList(prev=>prev.map(u=>u.id===n.userId?{...u,justSignedUp:false}:u));navigate('clients');}
+              else navigate('requests');
+            }},
+            React.createElement('div',{className:'notif-t'},n.title),
+            n.sub&&React.createElement('div',{className:'notif-s'},n.sub)
+          )):React.createElement('div',{style:{padding:'1rem',fontSize:'.78rem',color:'var(--text2)'}},t('No notifications','لا إشعارات'))
+        )
+      ),
+      React.createElement('div',{className:'lang-toggle'},
+        React.createElement('button',{className:'lang-btn'+(lang==='en'?' active':''),onClick:()=>setLang('en')},'EN'),
+        React.createElement('button',{className:'lang-btn'+(lang==='ar'?' active':''),onClick:()=>setLang('ar')},'عربي')
+      )
+    )
+  );
+
+  const bottomNav=React.createElement('nav',{className:'bottom-nav'},
+    navItems.slice(0,5).map(n=>
+      React.createElement('div',{key:n.id,className:'bn-item'+(page===n.id?' active':''),onClick:()=>navigate(n.id)},
+        React.createElement('div',{className:'bn-icon'},n.icon),
+        React.createElement('div',null,ar?n.ar:n.en)
+      )
+    )
+  );
+
+  /* ═══ PAGES ═══ */
+
+  function PageDashboard(){
+    const reqs=myRequests();
+    const open=reqs.filter(r=>r.status!=='done'&&r.status!=='cancelled').length;
+    const done=reqs.filter(r=>r.status==='done').length;
+    const inProg=reqs.filter(r=>r.status==='progress').length;
+    const hi=reqs.filter(r=>r.priority==='high'&&r.status==='pending').length;
+    const mets=[
+      {lbl:t('Total','الإجمالي'),val:reqs.length,mc:'var(--gold)',ico:'📋'},
+      {lbl:t('Open','مفتوح'),val:open,mc:'var(--sky)',ico:'🔵'},
+      {lbl:t('In Progress','جارٍ'),val:inProg,mc:'var(--amber)',ico:'⚙️'},
+      {lbl:t('High Priority','أولوية عالية'),val:hi,mc:'var(--rose)',ico:'🔴'},
+      {lbl:t('Completed','مكتمل'),val:done,mc:'var(--teal)',ico:'✅'},
+    ];
+    if(currentUser.role==='admin')mets.push({lbl:t('Reviews','تقييمات'),val:feedbacks.length,mc:'var(--violet)',ico:'⭐'});
+    const recent=reqs.slice().reverse().slice(0,5);
+    const svcB=Object.keys(SVC).map(k=>({k,s:SVC[k],cnt:reqs.filter(r=>r.service===k).length})).filter(x=>x.cnt>0);
+    const mx=Math.max(...svcB.map(x=>x.cnt),1);
+
+    const pendFB=pendingFeedbackRequests();
+
+    return React.createElement('div',null,
+      React.createElement('div',{className:'ph'},
+        React.createElement('div',null,
+          React.createElement('div',{className:'ph-title'},t('Welcome, ','مرحباً، ')+(ar?currentUser.nameAr:currentUser.name)),
+          React.createElement('div',{className:'ph-sub'},t("Today's overview","النظرة العامة اليوم"))
+        ),
+        React.createElement('button',{className:'btn btn-gold',onClick:()=>setModal({type:'newRequest'})},'+',t(' New Request',' طلب جديد'))
+      ),
+      /* New client signup banners for admin */
+      currentUser.role==='admin'&&newSignups.map(u=>
+        React.createElement('div',{key:u.id,className:'fb-banner',style:{background:'linear-gradient(135deg,rgba(58,180,245,.12),rgba(31,212,180,.08))',border:'1px solid rgba(58,180,245,.3)'}},
+          React.createElement('div',null,
+            React.createElement('div',{className:'fb-banner-txt'},'🆕 ',t('New client signed up: ','عميل جديد سجل: '),(ar?(u.nameAr||u.name):u.name)),
+            React.createElement('div',{className:'fb-banner-sub'},u.email)
+          ),
+          React.createElement('button',{className:'btn btn-sky btn-sm',onClick:()=>{setUsersList(prev=>prev.map(x=>x.id===u.id?{...x,justSignedUp:false}:x));navigate('clients');}},t('View','عرض'))
+        )
+      ),
+      /* Feedback banners for clients */
+      pendFB.map(r=>
+        React.createElement('div',{key:r.id,className:'fb-banner'},
+          React.createElement('div',null,
+            React.createElement('div',{className:'fb-banner-txt'},'⭐ '+t('How was your service?','كيف كانت خدمتك؟')+' — '+r.id),
+            React.createElement('div',{className:'fb-banner-sub'},svcLabel(r.service)+' · '+r.location)
+          ),
+          React.createElement('button',{className:'btn btn-gold btn-sm',onClick:()=>{setFeedbackReqId(r.id);setModal({type:'feedback'});}},t('Rate Now','قيّم الآن'))
+        )
+      ),
+      React.createElement('div',{className:'metrics'},mets.map((m,i)=>
+        React.createElement('div',{key:i,className:'m-card',style:{'--mc':m.mc}},
+          React.createElement('div',{className:'m-lbl'},m.lbl),
+          React.createElement('div',{className:'m-val'},m.val),
+          React.createElement('div',{className:'m-ico'},m.ico)
+        )
+      )),
+      React.createElement('div',{className:'grid2'},
+        React.createElement('div',null,
+          React.createElement('div',{style:{fontSize:'.7rem',color:'var(--text2)',textTransform:'uppercase',letterSpacing:'.08em',marginBottom:'.55rem'}},t('Recent Requests','الطلبات الأخيرة')),
+          React.createElement('div',{className:'card'},
+            React.createElement('div',{className:'tbl-wrap'},
+              React.createElement('table',null,
+                React.createElement('thead',null,React.createElement('tr',null,
+                  React.createElement('th',null,'ID'),
+                  React.createElement('th',null,t('Service','الخدمة')),
+                  React.createElement('th',null,t('Status','الحالة')),
+                  React.createElement('th',null,t('Rated','مُقيَّم')),
+                )),
+                React.createElement('tbody',null,
+                  recent.length?recent.map(r=>{
+                    const fb=getFeedback(r.id);
+                    return React.createElement('tr',{key:r.id},
+                      React.createElement('td',{style:{fontFamily:'monospace',fontSize:'.7rem',color:'var(--text2)'}},r.id),
+                      React.createElement('td',null,svcLabel(r.service)),
+                      React.createElement('td',null,statusBadge(r.status)),
+                      React.createElement('td',null,r.status==='done'?(fb?React.createElement('span',{style:{color:'var(--teal)',fontSize:'.75rem'}},'⭐ '+((fb.techRating+fb.serviceRating+fb.responseRating)/3).toFixed(1)):
+                        currentUser.role==='client'?React.createElement('button',{className:'btn btn-xs btn-gold',onClick:()=>{setFeedbackReqId(r.id);setModal({type:'feedback'});}},t('Rate','قيّم')):
+                        React.createElement('span',{style:{color:'var(--text3)',fontSize:'.72rem'}},t('No rating','لا يوجد'))):'—')
+                    );
+                  }):React.createElement('tr',null,React.createElement('td',{colSpan:4},React.createElement('div',{className:'empty'},React.createElement('div',{className:'empty-ico'},'📭'),t('No requests yet','لا توجد طلبات'))))
+                )
+              )
+            )
+          )
+        ),
+        React.createElement('div',null,
+          React.createElement('div',{style:{fontSize:'.7rem',color:'var(--text2)',textTransform:'uppercase',letterSpacing:'.08em',marginBottom:'.55rem'}},t('Service Breakdown','توزيع الخدمات')),
+          svcB.length?svcB.map(({k,s,cnt})=>
+            React.createElement('div',{key:k,className:'bar-row'},
+              React.createElement('div',{className:'bar-head'},
+                React.createElement('span',null,s.icon,' ',ar?s.ar:s.en),
+                React.createElement('span',{style:{fontWeight:700,color:`var(--${s.color})`}},cnt)
+              ),
+              React.createElement('div',{className:'bar-track'},React.createElement('div',{className:'bar-fill',style:{width:`${cnt/mx*100}%`,background:`var(--${s.color})`}}))
+            )
+          ):React.createElement('div',{className:'empty'},React.createElement('div',{className:'empty-ico'},'📊'),t('No data','لا بيانات'))
+        )
+      )
+    );
+  }
+
+  /* ── REVIEWS PAGE ── */
+  function PageReviews(){
+    const [filterTech,setFilterTech]=useState('all');
+    const isTech=currentUser.role==='tech';
+    let visibleFBs=feedbacks.filter(f=>f.visible);
+    if(isTech)visibleFBs=visibleFBs.filter(f=>f.techId===currentUser.techId);
+    if(filterTech!=='all')visibleFBs=visibleFBs.filter(f=>f.techId===filterTech);
+    visibleFBs=[...visibleFBs].reverse();
+
+    /* Overall stats */
+    const totalFBs=visibleFBs.length;
+    const avgOverall=totalFBs?Math.round(visibleFBs.reduce((a,f)=>a+(f.techRating+f.serviceRating+f.responseRating)/3,0)/totalFBs*10)/10:0;
+    const avgTech=totalFBs?Math.round(visibleFBs.reduce((a,f)=>a+f.techRating,0)/totalFBs*10)/10:0;
+    const avgSvc=totalFBs?Math.round(visibleFBs.reduce((a,f)=>a+f.serviceRating,0)/totalFBs*10)/10:0;
+    const avgResp=totalFBs?Math.round(visibleFBs.reduce((a,f)=>a+f.responseRating,0)/totalFBs*10)/10:0;
+
+    /* Leaderboard */
+    const techRankings=technicians.map(tc=>{
+      const tcFBs=feedbacks.filter(f=>f.techId===tc.id&&f.visible);
+      const avg=tcFBs.length?Math.round(tcFBs.reduce((a,f)=>a+(f.techRating+f.serviceRating+f.responseRating)/3,0)/tcFBs.length*10)/10:null;
+      return{...tc,avgRating:avg,fbCount:tcFBs.length};
+    }).filter(t=>t.avgRating!==null).sort((a,b)=>b.avgRating-a.avgRating);
+
+    return React.createElement('div',null,
+      React.createElement('div',{className:'ph'},
+        React.createElement('div',null,
+          React.createElement('div',{className:'ph-title'},t('Reviews & Ratings','التقييمات والآراء')),
+          React.createElement('div',{className:'ph-sub'},totalFBs,' ',t('total reviews','تقييم إجمالي'))
+        )
+      ),
+      /* Stats row */
+      React.createElement('div',{className:'metrics',style:{marginBottom:'1.25rem'}},
+        React.createElement('div',{className:'m-card',style:{'--mc':'var(--gold)'},},
+          React.createElement('div',{className:'m-lbl'},t('Overall Score','التقييم العام')),
+          React.createElement('div',{className:'score-big'},avgOverall||'—'),
+          React.createElement('div',{style:{fontSize:'.68rem',color:'var(--text2)',marginTop:3}},t('out of 5.0','من 5.0')),
+          React.createElement('div',{className:'m-ico'},'⭐')
+        ),
+        React.createElement('div',{className:'m-card',style:{'--mc':'var(--sky)'}},
+          React.createElement('div',{className:'m-lbl'},t('Technician','الفني')),
+          React.createElement('div',{className:'m-val'},avgTech||'—'),
+          React.createElement('div',{className:'m-ico'},'👷')
+        ),
+        React.createElement('div',{className:'m-card',style:{'--mc':'var(--teal)'}},
+          React.createElement('div',{className:'m-lbl'},t('Service Quality','جودة الخدمة')),
+          React.createElement('div',{className:'m-val'},avgSvc||'—'),
+          React.createElement('div',{className:'m-ico'},'🔧')
+        ),
+        React.createElement('div',{className:'m-card',style:{'--mc':'var(--amber)'}},
+          React.createElement('div',{className:'m-lbl'},t('Response Time','وقت الاستجابة')),
+          React.createElement('div',{className:'m-val'},avgResp||'—'),
+          React.createElement('div',{className:'m-ico'},'⚡')
+        ),
+        React.createElement('div',{className:'m-card',style:{'--mc':'var(--violet)'}},
+          React.createElement('div',{className:'m-lbl'},t('Total Reviews','عدد التقييمات')),
+          React.createElement('div',{className:'m-val'},totalFBs),
+          React.createElement('div',{className:'m-ico'},'💬')
+        ),
+      ),
+      React.createElement('div',{className:'grid2',style:{alignItems:'start'}},
+        /* Reviews list */
+        React.createElement('div',null,
+          React.createElement('div',{style:{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:'.75rem',flexWrap:'wrap',gap:8}},
+            React.createElement('div',{style:{fontSize:'.7rem',color:'var(--text2)',textTransform:'uppercase',letterSpacing:'.08em'}},t('All Reviews','جميع التقييمات')),
+            !isTech&&React.createElement('select',{
+              value:filterTech,onChange:e=>setFilterTech(e.target.value),
+              style:{background:'var(--card)',border:'1px solid var(--border)',borderRadius:8,padding:'5px 9px',color:'var(--text)',fontSize:'.74rem',fontFamily:'inherit',outline:'none'}},
+              React.createElement('option',{value:'all'},t('All Technicians','جميع الفنيين')),
+              technicians.map(tc=>React.createElement('option',{key:tc.id,value:tc.id},ar?tc.nameAr:tc.name))
+            )
+          ),
+          visibleFBs.length?visibleFBs.map(fb=>{
+            const req=requests.find(r=>r.id===fb.requestId);
+            const client=getClient(fb.clientId);
+            const tech=getTech(fb.techId);
+            const avgRating=((fb.techRating+fb.serviceRating+fb.responseRating)/3).toFixed(1);
+            const colC=COLORS[client?.color]||COLORS.gold;
+            return React.createElement('div',{key:fb.id,className:'review-card'},
+              React.createElement('div',{className:'review-head'},
+                React.createElement('div',{className:'review-av',style:{background:colC+'22',color:colC}},client?.emoji||'👤'),
+                React.createElement('div',{style:{flex:1}},
+                  React.createElement('div',{className:'review-name'},ar?(client?.nameAr||client?.name||'—'):(client?.name||'—')),
+                  React.createElement('div',{className:'review-meta'},req?svcLabel(req.service)+' · '+req.location:'',React.createElement('span',{style:{marginLeft:6,color:'var(--text3)'}},fb.date))
+                ),
+                React.createElement('div',{style:{textAlign:'right'}},
+                  React.createElement('div',{style:{fontFamily:"'Syne',sans-serif",fontSize:'1.1rem',fontWeight:700,color:'var(--gold)'}},avgRating,' ⭐'),
+                  React.createElement('div',{style:{fontSize:'.66rem',color:'var(--text2)'}},ar?(tech?.nameAr||tech?.name||'—'):(tech?.name||'—'))
+                )
+              ),
+              React.createElement('div',{className:'review-ratings'},
+                React.createElement('div',{className:'review-rating-pill'},'👷 ',t('Tech','الفني'),': ',fb.techRating,'⭐'),
+                React.createElement('div',{className:'review-rating-pill'},'🔧 ',t('Service','الخدمة'),': ',fb.serviceRating,'⭐'),
+                React.createElement('div',{className:'review-rating-pill'},'⚡ ',t('Response','الاستجابة'),': ',fb.responseRating,'⭐'),
+              ),
+              (ar?fb.commentAr:fb.comment)&&React.createElement('div',{className:'review-comment'},'"',(ar?fb.commentAr:fb.comment),'"'),
+              fb.photo&&React.createElement('img',{src:fb.photo,className:'review-photo',alt:'feedback',onClick:()=>setViewPhoto(fb.photo)}),
+              currentUser.role==='admin'&&React.createElement('div',{className:'review-foot'},
+                React.createElement('span',null,t('Visible to all','مرئي للجميع')),
+                React.createElement('button',{className:'btn btn-xs btn-danger',onClick:()=>{setFeedbacks(prev=>prev.map(f=>f.id===fb.id?{...f,visible:!f.visible}:f));showToast(t('Visibility updated','تم تحديث الظهور'),'info');}},
+                  fb.visible?t('Hide','إخفاء'):t('Show','إظهار'))
+              )
+            );
+          }):React.createElement('div',{className:'empty'},React.createElement('div',{className:'empty-ico'},'💬'),t('No reviews yet','لا توجد تقييمات بعد'))
+        ),
+        /* Leaderboard */
+        techRankings.length>0&&React.createElement('div',null,
+          React.createElement('div',{style:{fontSize:'.7rem',color:'var(--text2)',textTransform:'uppercase',letterSpacing:'.08em',marginBottom:'.75rem'}},t('Technician Leaderboard','ترتيب الفنيين')),
+          techRankings.map((tc,i)=>{
+            const medals=['🥇','🥈','🥉'];
+            const col=COLORS[tc.color]||COLORS.amber;
+            return React.createElement('div',{key:tc.id,className:'tech-rank'},
+              React.createElement('div',{className:'rank-num'},medals[i]||('#'+(i+1))),
+              React.createElement('div',{className:'rank-av',style:{background:col+'22',color:col}},tc.emoji||'👷'),
+              React.createElement('div',{className:'rank-info'},
+                React.createElement('div',{className:'rank-name'},ar?tc.nameAr:tc.name),
+                React.createElement('div',{className:'rank-spec'},SPEC[tc.specialty]?.icon,' ',ar?(SPEC[tc.specialty]?.ar||tc.specialty):(SPEC[tc.specialty]?.en||tc.specialty),' · ',tc.fbCount,' ',t('reviews','تقييم'))
+              ),
+              React.createElement('div',{className:'rank-stars'},tc.avgRating,' ⭐')
+            );
+          })
+        )
+      )
+    );
+  }
+
+  /* ── REQUESTS ── */
+  function PageRequests(){
+    const reqs=myRequests();
+    const isAdmin=currentUser.role==='admin';
+    const isTech=currentUser.role==='tech';
+    const isClient=currentUser.role==='client';
+    let filtered=reqs;
+    if(reqFilter!=='all')filtered=filtered.filter(r=>r.status===reqFilter);
+    if(reqSearch){const q=reqSearch.toLowerCase();filtered=filtered.filter(r=>r.id.toLowerCase().includes(q)||r.location.toLowerCase().includes(q)||(SVC[r.service]?.en||'').toLowerCase().includes(q)||(getClient(r.clientId)?.name||'').toLowerCase().includes(q));}
+    const filters=[{k:'all',en:'All',ar:'الكل'},{k:'pending',en:'Pending',ar:'معلق'},{k:'progress',en:'In Progress',ar:'جارٍ'},{k:'done',en:'Done',ar:'مكتمل'},{k:'cancelled',en:'Cancelled',ar:'ملغى'}];
+    return React.createElement('div',null,
+      React.createElement('div',{className:'ph'},
+        React.createElement('div',null,React.createElement('div',{className:'ph-title'},t('Work Orders','أوامر العمل')),React.createElement('div',{className:'ph-sub'},filtered.length,' ',t('records','سجل'))),
+        (isAdmin||isClient)&&React.createElement('button',{className:'btn btn-gold',onClick:()=>setModal({type:'newRequest'})},'+',t(' New','  جديد'))
+      ),
+      React.createElement('div',{className:'card'},
+        React.createElement('div',{style:{padding:'.8rem .9rem',borderBottom:'1px solid var(--border)',display:'flex',flexWrap:'wrap',gap:8,alignItems:'center',justifyContent:'space-between'}},
+          React.createElement('div',{className:'f-row'},filters.map(f=>React.createElement('button',{key:f.k,className:'f-btn'+(reqFilter===f.k?' on':''),onClick:()=>setReqFilter(f.k)},ar?f.ar:f.en))),
+          React.createElement('input',{className:'search-input',placeholder:t('Search…','بحث…'),value:reqSearch,onChange:e=>setReqSearch(e.target.value)})
+        ),
+        React.createElement('div',{className:'tbl-wrap'},
+          React.createElement('table',null,
+            React.createElement('thead',null,React.createElement('tr',null,
+              React.createElement('th',null,'ID'),
+              React.createElement('th',null,t('Service','الخدمة')),
+              isAdmin&&React.createElement('th',null,t('Client','العميل')),
+              React.createElement('th',null,t('Location','الموقع')),
+              React.createElement('th',null,t('Technician','الفني')),
+              React.createElement('th',null,t('Priority','الأولوية')),
+              React.createElement('th',null,t('Status','الحالة')),
+              React.createElement('th',null,t('Rating','التقييم')),
+              React.createElement('th',null,t('Actions','إجراءات')),
+            )),
+            React.createElement('tbody',null,
+              filtered.length?filtered.map(r=>{
+                const c=getClient(r.clientId);const tech=getTech(r.techId);
+                const fb=getFeedback(r.id);
+                const avg=fb?((fb.techRating+fb.serviceRating+fb.responseRating)/3).toFixed(1):null;
+                return React.createElement('tr',{key:r.id},
+                  React.createElement('td',{style:{fontFamily:'monospace',fontSize:'.7rem',color:'var(--text2)'}},r.id),
+                  React.createElement('td',null,svcLabel(r.service)),
+                  isAdmin&&React.createElement('td',null,ar?(c?.nameAr||c?.name||'—'):(c?.name||'—')),
+                  React.createElement('td',{style:{color:'var(--text2)',fontSize:'.74rem'}},r.location),
+                  React.createElement('td',{style:{fontSize:'.74rem'}},tech?(ar?tech.nameAr:tech.name):'—'),
+                  React.createElement('td',null,priBadge(r.priority)),
+                  React.createElement('td',null,statusBadge(r.status)),
+                  React.createElement('td',null,
+                    r.status==='done'?(avg?
+                      React.createElement('span',{style:{color:'var(--gold)',fontWeight:600,fontSize:'.78rem'}},'⭐ '+avg):
+                      isClient?React.createElement('button',{className:'btn btn-xs btn-gold',onClick:()=>{setFeedbackReqId(r.id);setModal({type:'feedback'});}},t('Rate','قيّم')):
+                      React.createElement('span',{style:{color:'var(--text3)',fontSize:'.7rem'}},t('No rating','—'))
+                    ):'—'
+                  ),
+                  React.createElement('td',null,
+                    React.createElement('div',{style:{display:'flex',gap:4,flexWrap:'wrap'}},
+                      (isAdmin||isTech)&&React.createElement('button',{className:'btn btn-sm btn-outline',onClick:()=>{setEditId(r.id);setModal({type:'editRequest',r});}},t('Edit','تعديل')),
+                      isAdmin&&React.createElement('button',{className:'btn btn-sm btn-danger',onClick:()=>{if(confirm(t('Delete?','حذف؟'))){setRequests(prev=>prev.filter(x=>x.id!==r.id));showToast(t('Deleted','تم الحذف'),'info');}}},t('Del','حذف'))
+                    )
+                  )
+                );
+              }):React.createElement('tr',null,React.createElement('td',{colSpan:9},React.createElement('div',{className:'empty'},React.createElement('div',{className:'empty-ico'},'📭'),t('No requests found','لا توجد طلبات'))))
+            )
+          )
+        )
+      )
+    );
+  }
+
+  function PageServices(){
+    const reqs=myRequests();
+    const cm={amber:'var(--amber)',sky:'var(--sky)',teal:'var(--teal)',rose:'var(--rose)',gold:'var(--gold)',violet:'var(--violet)'};
+    return React.createElement('div',null,
+      React.createElement('div',{className:'ph'},
+        React.createElement('div',null,React.createElement('div',{className:'ph-title'},t('Service Categories','فئات الخدمات'))),
+        React.createElement('button',{className:'btn btn-gold',onClick:()=>setModal({type:'newRequest'})},'+',t(' Request Service',' طلب خدمة'))
+      ),
+      React.createElement('div',{className:'grid3'},
+        Object.entries(SVC).map(([k,s])=>{
+          const cnt=reqs.filter(r=>r.service===k).length;
+          const svcFBs=feedbacks.filter(f=>{const req=requests.find(r=>r.id===f.requestId);return req?.service===k;});
+          const avgRating=svcFBs.length?(svcFBs.reduce((a,f)=>a+(f.techRating+f.serviceRating+f.responseRating)/3,0)/svcFBs.length).toFixed(1):null;
+          return React.createElement('div',{key:k,className:'svc-card',style:{'--sc':cm[s.color]||'var(--gold)'},onClick:()=>setModal({type:'newRequest',service:k})},
+            React.createElement('div',{className:'svc-icon'},s.icon),
+            React.createElement('div',{className:'svc-name'},ar?s.ar:s.en),
+            React.createElement('div',{className:'svc-desc'},ar?s.descAr:s.descEn),
+            React.createElement('div',{style:{display:'flex',gap:6,flexWrap:'wrap',alignItems:'center'}},
+              React.createElement('span',{className:'svc-cnt'},cnt,' ',t('requests','طلبات')),
+              avgRating&&React.createElement('span',{style:{fontSize:'.67rem',color:'var(--gold)'}},avgRating,' ⭐')
+            )
+          );
+        })
+      )
+    );
+  }
+
+  function PageClients(){
+    if(currentUser.role!=='admin')return React.createElement('div',{className:'empty'},React.createElement('div',{className:'empty-ico'},'🔒'),t('Admin only','للمديرين فقط'));
+    return React.createElement('div',null,
+      React.createElement('div',{className:'ph'},
+        React.createElement('div',null,React.createElement('div',{className:'ph-title'},t('Clients','العملاء'))),
+        React.createElement('button',{className:'btn btn-gold',onClick:()=>setModal({type:'newClient'})},'+',t(' Add Client',' إضافة عميل'))
+      ),
+      React.createElement('div',{className:'grid3'},
+        clients.map(c=>{
+          const open=requests.filter(r=>r.clientId===c.id&&r.status!=='done'&&r.status!=='cancelled').length;
+          const done2=requests.filter(r=>r.clientId===c.id&&r.status==='done').length;
+          const total=requests.filter(r=>r.clientId===c.id).length;
+          const col=COLORS[c.color]||COLORS.gold;
+          const hasLoc=!!(c.lat&&c.lng);
+          return React.createElement('div',{key:c.id,className:'c-card'},
+            React.createElement('div',{className:'c-head'},
+              React.createElement('div',{className:'c-av',style:{background:col+'22',color:col}},c.emoji),
+              React.createElement('div',{style:{flex:1,minWidth:0}},
+                React.createElement('div',{className:'c-name'},ar?(c.nameAr||c.name):c.name),
+                React.createElement('div',{className:'c-sub'},ar?(c.sectorAr||c.sector):c.sector,' · ',c.contact),
+                React.createElement('div',{className:'c-loc',onClick:()=>setLocationClient(c)},
+                  React.createElement('span',{className:'c-loc-dot'+(hasLoc?'':' none')}),
+                  React.createElement('span',null,hasLoc?(c.address?c.address.split(',').slice(0,2).join(','):t('Location set','تم التحديد')):t('📍 Set location','📍 تحديد الموقع'))
+                )
+              ),
+              React.createElement('button',{style:{width:30,height:30,borderRadius:'50%',border:`1px solid ${hasLoc?'var(--teal)':'var(--border)'}`,background:hasLoc?'var(--teal-dim)':'transparent',color:hasLoc?'var(--teal)':'var(--text2)',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',fontSize:'1rem',flexShrink:0,transition:'.2s'},onClick:()=>setLocationClient(c)},'📍')
+            ),
+            React.createElement('div',{className:'c-stats'},
+              React.createElement('div',null,React.createElement('div',{className:'c-stat-v',style:{color:col}},open),React.createElement('div',{className:'c-stat-l'},t('Open','مفتوح'))),
+              React.createElement('div',null,React.createElement('div',{className:'c-stat-v',style:{color:'var(--teal)'}},done2),React.createElement('div',{className:'c-stat-l'},t('Done','مكتمل'))),
+              React.createElement('div',null,React.createElement('div',{className:'c-stat-v'},total),React.createElement('div',{className:'c-stat-l'},t('Total','المجموع'))),
+            ),
+            React.createElement('div',{className:'c-foot'},
+              React.createElement('button',{className:'btn btn-sm btn-outline',onClick:()=>{setReqFilter('all');setReqSearch(ar?(c.nameAr||c.name):c.name);setPage('requests');}},t('Requests','الطلبات')),
+              React.createElement('button',{className:'btn btn-sm btn-sky',onClick:()=>setLocationClient(c)},'📍'),
+              React.createElement('button',{className:'btn btn-sm btn-danger',onClick:()=>{if(confirm(t('Delete?','حذف؟'))){setClients(prev=>prev.filter(x=>x.id!==c.id));showToast(t('Deleted','تم الحذف'),'info');}}},t('Del','حذف'))
+            )
+          );
+        })
+      )
+    );
+  }
+
+  function PageTechnicians(){
+    if(currentUser.role!=='admin')return React.createElement('div',{className:'empty'},React.createElement('div',{className:'empty-ico'},'🔒'),t('Admin only','للمديرين فقط'));
+    return React.createElement('div',null,
+      React.createElement('div',{className:'ph'},
+        React.createElement('div',null,React.createElement('div',{className:'ph-title'},t('Technicians','الفنيون'))),
+        React.createElement('button',{className:'btn btn-gold',onClick:()=>setModal({type:'newTech'})},'+',t(' Add','  إضافة'))
+      ),
+      React.createElement('div',{className:'card'},
+        React.createElement('div',{className:'tbl-wrap'},
+          React.createElement('table',null,
+            React.createElement('thead',null,React.createElement('tr',null,
+              React.createElement('th',null,t('Name','الاسم')),
+              React.createElement('th',null,t('Specialty','التخصص')),
+              React.createElement('th',null,t('Status','الحالة')),
+              React.createElement('th',null,t('Avg Rating','متوسط التقييم')),
+              React.createElement('th',null,t('Reviews','تقييمات')),
+              React.createElement('th',null,t('Done','منجز')),
+              React.createElement('th',null,t('Actions','إجراءات')),
+            )),
+            React.createElement('tbody',null,
+              technicians.map(tech=>{
+                const sp=SPEC[tech.specialty]||{en:tech.specialty,ar:tech.specialty,icon:'🔧'};
+                const avail=tech.status==='available';
+                const avgR=techAvgRating(tech.id);
+                const tcFBs=feedbacks.filter(f=>f.techId===tech.id).length;
+                return React.createElement('tr',{key:tech.id},
+                  React.createElement('td',null,React.createElement('strong',null,ar?tech.nameAr:tech.name)),
+                  React.createElement('td',null,sp.icon,' ',ar?sp.ar:sp.en),
+                  React.createElement('td',null,React.createElement('span',null,React.createElement('span',{className:'dot dot-'+(avail?'av':'busy')}),avail?t('Available','متاح'):t('Busy','مشغول'))),
+                  React.createElement('td',null,avgR?React.createElement('span',{style:{color:'var(--gold)',fontWeight:700}},avgR,' ⭐'):React.createElement('span',{style:{color:'var(--text3)'}},t('No data','—'))),
+                  React.createElement('td',null,tcFBs),
+                  React.createElement('td',{style:{color:'var(--teal)'}},tech.completed),
+                  React.createElement('td',null,
+                    React.createElement('div',{style:{display:'flex',gap:4}},
+                      React.createElement('button',{className:`btn btn-xs ${avail?'btn-danger':'btn-success'}`,onClick:()=>{setTechs(prev=>prev.map(t2=>t2.id===tech.id?{...t2,status:avail?'busy':'available'}:t2));showToast(`${ar?tech.nameAr:tech.name}: ${avail?t('Busy','مشغول'):t('Available','متاح')}`,'info');}},avail?t('Busy','مشغول'):t('Free','متاح')),
+                      React.createElement('button',{className:'btn btn-xs btn-danger',onClick:()=>{if(confirm(t('Delete?','حذف؟'))){setTechs(prev=>prev.filter(x=>x.id!==tech.id));showToast(t('Deleted','تم الحذف'),'info');}}},t('Del','حذف'))
+                    )
+                  )
+                );
+              })
+            )
+          )
+        )
+      )
+    );
+  }
+
+  function PageProfile(){
+    const reqs=myRequests();
+    const myFBs=feedbacks.filter(f=>currentUser.techId?f.techId===currentUser.techId:f.clientId===currentUser.clientId);
+    const avgR=myFBs.length?(myFBs.reduce((a,f)=>a+(f.techRating+f.serviceRating+f.responseRating)/3,0)/myFBs.length).toFixed(1):null;
+    const rows=[
+      {lbl:t('User ID','رقم المستخدم'),val:currentUser.id},
+      {lbl:t('Role','الدور'),val:t(ROLES[currentUser.role].en,ROLES[currentUser.role].ar)},
+      {lbl:t('Total Requests','إجمالي الطلبات'),val:reqs.length},
+      {lbl:t('Completed','مكتملة'),val:reqs.filter(r=>r.status==='done').length},
+      {lbl:t('Reviews','التقييمات'),val:myFBs.length},
+      avgR&&{lbl:t('Avg Rating','متوسط التقييم'),val:avgR+' ⭐'},
+    ].filter(Boolean);
+    if(currentUser.clientId){const c=getClient(currentUser.clientId);rows.splice(2,0,{lbl:t('Company','الشركة'),val:ar?(c?.nameAr||c?.name||'—'):(c?.name||'—')});}
+    return React.createElement('div',null,
+      React.createElement('div',{className:'ph'},React.createElement('div',null,React.createElement('div',{className:'ph-title'},t('My Profile','ملفي')))),
+      React.createElement('div',{className:'grid2',style:{alignItems:'start'}},
+        React.createElement('div',{className:'card card-p',style:{textAlign:'center'}},
+          React.createElement('div',{className:'avatar pg-av',style:{background:COLORS[currentUser.color]+'22',color:COLORS[currentUser.color]}},currentUser.emoji),
+          React.createElement('div',{style:{fontFamily:"'Syne',sans-serif",fontSize:'1.05rem',fontWeight:700}},ar?currentUser.nameAr:currentUser.name),
+          React.createElement('div',{style:{fontSize:'.76rem',color:'var(--text2)',marginTop:3}},t(ROLES[currentUser.role].en,ROLES[currentUser.role].ar)),
+          avgR&&React.createElement('div',{style:{margin:'0.75rem auto 0',display:'inline-block',background:'var(--gold-dim)',border:'1px solid rgba(212,168,67,.3)',borderRadius:99,padding:'4px 14px',fontSize:'.8rem',color:'var(--gold)',fontWeight:700}},avgR,' ⭐ ',t('Avg Rating','متوسط التقييم')),
+          React.createElement('div',{style:{marginTop:'1rem',display:'flex',justifyContent:'center',gap:'1.5rem'}},
+            React.createElement('div',null,React.createElement('div',{style:{fontFamily:"'Syne',sans-serif",fontSize:'1.5rem',fontWeight:700,color:'var(--gold)'}},reqs.filter(r=>r.status==='done').length),React.createElement('div',{style:{fontSize:'.65rem',color:'var(--text2)'}},t('Done','مكتمل'))),
+            React.createElement('div',null,React.createElement('div',{style:{fontFamily:"'Syne',sans-serif",fontSize:'1.5rem',fontWeight:700,color:'var(--sky)'}},reqs.filter(r=>r.status!=='done'&&r.status!=='cancelled').length),React.createElement('div',{style:{fontSize:'.65rem',color:'var(--text2)'}},t('Open','مفتوح')))
+          )
+        ),
+        React.createElement('div',{className:'card card-p'},
+          React.createElement('div',{style:{fontSize:'.8rem',fontWeight:600,marginBottom:'1rem'}},t('Account Details','تفاصيل الحساب')),
+          rows.map((r,i)=>React.createElement('div',{key:i,className:'info-row'},React.createElement('span',{className:'info-lbl'},r.lbl),React.createElement('span',{style:{fontWeight:500}},r.val)))
+        )
+      )
+    );
+  }
+
+  /* ═══ MODAL FORMS ═══ */
+
+  /* ── FEEDBACK MODAL ── */
+  function ModalFeedback(){
+    const req=requests.find(r=>r.id===feedbackReqId);
+    if(!req)return null;
+    const tech=getTech(req.techId);
+    const [techRating,setTechRating]=useState(0);
+    const [serviceRating,setServiceRating]=useState(0);
+    const [responseRating,setResponseRating]=useState(0);
+    const [comment,setComment]=useState('');
+    const [photo,setPhoto]=useState(null);
+
+    function handlePhoto(e){
+      const file=e.target.files[0];
+      if(!file)return;
+      if(file.size>2*1024*1024){showToast(t('Photo must be under 2MB','الصورة يجب أن تكون أقل من 2MB'),'error');return;}
+      const reader=new FileReader();
+      reader.onload=ev=>setPhoto(ev.target.result);
+      reader.readAsDataURL(file);
+    }
+
+    function submit(){
+      if(!techRating||!serviceRating||!responseRating){showToast(t('Please rate all 3 categories','يرجى تقييم جميع الفئات الثلاث'),'error');return;}
+      if(!comment.trim()){showToast(t('Please write a comment','يرجى كتابة تعليق'),'error');return;}
+      const fb={
+        id:'fb'+Date.now(),
+        requestId:req.id,
+        clientId:currentUser.clientId,
+        techId:req.techId,
+        techRating,serviceRating,responseRating,
+        comment,commentAr:comment,
+        photo:photo||null,
+        date:today(),
+        visible:true,
+      };
+      setFeedbacks(prev=>[...prev,fb]);
+      /* Update tech average rating */
+      if(req.techId){
+        const tcFBs=[...feedbacks,fb].filter(f=>f.techId===req.techId);
+        const newAvg=tcFBs.reduce((a,f)=>a+(f.techRating+f.serviceRating+f.responseRating)/3,0)/tcFBs.length;
+        setTechs(prev=>prev.map(tc=>tc.id===req.techId?{...tc,rating:Math.round(newAvg*10)/10}:tc));
+      }
+      setModal(null);
+      showToast(t('Thank you for your feedback! ⭐','شكراً على تقييمك! ⭐'),'success');
+    }
+
+    return React.createElement(Modal,{open:true,onClose:()=>setModal(null),title:t('Rate Your Service','قيّم خدمتك')},
+      /* Job summary */
+      React.createElement('div',{style:{background:'var(--card2)',border:'1px solid var(--border)',borderRadius:10,padding:'.75rem 1rem',marginBottom:'1.1rem'}},
+        React.createElement('div',{style:{fontSize:'.8rem',fontWeight:600,marginBottom:3}},svcLabel(req.service),' · ',req.id),
+        React.createElement('div',{style:{fontSize:'.72rem',color:'var(--text2)'}},req.location),
+        tech&&React.createElement('div',{style:{fontSize:'.72rem',color:'var(--text2)',marginTop:2}},'👷 ',ar?tech.nameAr:tech.name)
+      ),
+      /* Tech rating */
+      React.createElement('div',{className:'rating-block'},
+        React.createElement('div',{className:'rating-lbl'},t('Technician Performance','أداء الفني')),
+        React.createElement('div',{className:'rating-row'},
+          React.createElement(StarSelector,{value:techRating,onChange:setTechRating}),
+          techRating>0&&React.createElement('div',{className:'rating-num'},techRating,'/5')
+        )
+      ),
+      /* Service rating */
+      React.createElement('div',{className:'rating-block'},
+        React.createElement('div',{className:'rating-lbl'},t('Service Quality','جودة الخدمة')),
+        React.createElement('div',{className:'rating-row'},
+          React.createElement(StarSelector,{value:serviceRating,onChange:setServiceRating}),
+          serviceRating>0&&React.createElement('div',{className:'rating-num'},serviceRating,'/5')
+        )
+      ),
+      /* Response rating */
+      React.createElement('div',{className:'rating-block'},
+        React.createElement('div',{className:'rating-lbl'},t('Response Time','وقت الاستجابة')),
+        React.createElement('div',{className:'rating-row'},
+          React.createElement(StarSelector,{value:responseRating,onChange:setResponseRating}),
+          responseRating>0&&React.createElement('div',{className:'rating-num'},responseRating,'/5')
+        )
+      ),
+      /* Comment */
+      React.createElement('div',{className:'fg'},
+        React.createElement('label',null,t('Your Comment *','تعليقك *')),
+        React.createElement('textarea',{value:comment,onChange:e=>setComment(e.target.value),placeholder:t('Tell us about your experience…','أخبرنا عن تجربتك…')})
+      ),
+      /* Photo upload */
+      React.createElement('div',{className:'fg'},
+        React.createElement('label',null,t('Add a Photo (optional)','أضف صورة (اختياري)')),
+        React.createElement('div',{className:'photo-upload'},
+          photo?React.createElement('div',null,React.createElement('img',{src:photo,className:'photo-preview',alt:'preview'}),React.createElement('div',{style:{marginTop:'.5rem',fontSize:'.72rem'}},t('Tap to change','اضغط للتغيير'))):
+          React.createElement('div',null,React.createElement('div',{style:{fontSize:'1.5rem',marginBottom:4}},'📷'),t('Tap to upload a photo','اضغط لرفع صورة')),
+          React.createElement('input',{type:'file',accept:'image/*',onChange:handlePhoto})
+        )
+      ),
+      /* Overall preview */
+      (techRating>0||serviceRating>0||responseRating>0)&&React.createElement('div',{style:{background:'var(--gold-dim)',border:'1px solid rgba(212,168,67,.3)',borderRadius:10,padding:'.7rem 1rem',marginBottom:'.9rem',display:'flex',alignItems:'center',justifyContent:'space-between'}},
+        React.createElement('span',{style:{fontSize:'.78rem',color:'var(--text2)'}},t('Your overall rating:','تقييمك الإجمالي:')),
+        React.createElement('span',{style:{fontFamily:"'Syne',sans-serif",fontSize:'1.1rem',fontWeight:700,color:'var(--gold)'}},(((techRating||0)+(serviceRating||0)+(responseRating||0))/3).toFixed(1),' ⭐')
+      ),
+      React.createElement('button',{className:'btn btn-gold',style:{width:'100%',padding:'11px'},onClick:submit},t('Submit Review ⭐','إرسال التقييم ⭐'))
+    );
+  }
+
+  function ModalNewRequest(){
+    const [svc,setSvc]=useState(modal?.service||'');
+    const [cid,setCid]=useState(currentUser.clientId||clients[0]?.id||'');
+    const [loc,setLoc]=useState('');const [pri,setPri]=useState('medium');
+    const [techId,setTechId]=useState('');const [date,setDate]=useState(today());const [desc,setDesc]=useState('');
+    function submit(){
+      if(!svc||!cid||!loc.trim()){showToast(t('Fill required fields','يرجى ملء الحقول المطلوبة'),'error');return;}
+      const nr={id:nextId(),service:svc,clientId:cid,location:loc.trim(),techId:techId||null,priority:pri,status:'pending',date,desc,notes:''};
+      setRequests(prev=>[...prev,nr]);setModal(null);showToast(t('Request submitted: ','تم الإرسال: ')+nr.id,'success');
+    }
+    return React.createElement(Modal,{open:true,onClose:()=>setModal(null),title:t('New Service Request','طلب خدمة جديد')},
+      React.createElement(F,{label:t('Service Type','نوع الخدمة')},
+        React.createElement('select',{value:svc,onChange:e=>setSvc(e.target.value)},
+          React.createElement('option',{value:''},t('-- Select --','-- اختر --')),
+          Object.entries(SVC).map(([k,s])=>React.createElement('option',{key:k,value:k},s.icon,' ',ar?s.ar:s.en))
+        )
+      ),
+      React.createElement(R2,null,
+        React.createElement(F,{label:t('Client','العميل')},React.createElement('select',{value:cid,onChange:e=>setCid(e.target.value),disabled:currentUser.role!=='admin'},clients.map(c=>React.createElement('option',{key:c.id,value:c.id},ar?(c.nameAr||c.name):c.name)))),
+        React.createElement(F,{label:t('Location / Floor','الموقع')},React.createElement('input',{value:loc,onChange:e=>setLoc(e.target.value),placeholder:t('e.g. Floor 3, Room 302','طابق 3، غرفة 302')}))
+      ),
+      React.createElement(R2,null,
+        React.createElement(F,{label:t('Priority','الأولوية')},React.createElement('select',{value:pri,onChange:e=>setPri(e.target.value)},Object.entries(PRIORITY).map(([k,v])=>React.createElement('option',{key:k,value:k},ar?v.ar:v.en)))),
+        React.createElement(F,{label:t('Assign To','تكليف')},React.createElement('select',{value:techId,onChange:e=>setTechId(e.target.value)},React.createElement('option',{value:''},t('Unassigned','غير محدد')),technicians.map(tc=>React.createElement('option',{key:tc.id,value:tc.id},ar?tc.nameAr:tc.name))))
+      ),
+      React.createElement(F,{label:t('Date','التاريخ')},React.createElement('input',{type:'date',value:date,onChange:e=>setDate(e.target.value)})),
+      React.createElement(F,{label:t('Description','الوصف')},React.createElement('textarea',{value:desc,onChange:e=>setDesc(e.target.value),placeholder:t('Describe the issue…','اوصف المشكلة…')})),
+      React.createElement('button',{className:'btn btn-gold',style:{width:'100%',padding:'11px',marginTop:4},onClick:submit},t('Submit Request','إرسال الطلب'))
+    );
+  }
+
+  function ModalEditRequest(){
+    const r=requests.find(x=>x.id===editId);
+    const [status,setStatus]=useState(r?.status||'pending');
+    const [pri,setPri]=useState(r?.priority||'medium');
+    const [techId,setTechId]=useState(r?.techId||'');
+    const [notes,setNotes]=useState(r?.notes||'');
+    if(!r)return null;
+    function save(){
+      setRequests(prev=>prev.map(x=>x.id===editId?{...x,status,priority:pri,techId:techId||null,notes}:x));
+      if(techId){setTechs(prev=>prev.map(tc=>{if(tc.id===techId)return{...tc,status:status==='progress'?'busy':'available',completed:status==='done'?tc.completed+1:tc.completed};return tc;}));}
+      setModal(null);showToast(t('Saved','تم الحفظ'),'success');
+    }
+    return React.createElement(Modal,{open:true,onClose:()=>setModal(null),title:t('Edit Request','تعديل الطلب')+' '+editId},
+      React.createElement('div',{style:{background:'var(--card2)',borderRadius:8,padding:'.65rem .9rem',marginBottom:'.9rem',fontSize:'.78rem',color:'var(--text2)'}},
+        React.createElement('strong',{style:{color:'var(--text)'}},svcLabel(r.service)),' — ',r.location
+      ),
+      React.createElement(R2,null,
+        React.createElement(F,{label:t('Status','الحالة')},React.createElement('select',{value:status,onChange:e=>setStatus(e.target.value)},Object.entries(STATUS).map(([k,v])=>React.createElement('option',{key:k,value:k},ar?v.ar:v.en)))),
+        React.createElement(F,{label:t('Priority','الأولوية')},React.createElement('select',{value:pri,onChange:e=>setPri(e.target.value)},Object.entries(PRIORITY).map(([k,v])=>React.createElement('option',{key:k,value:k},ar?v.ar:v.en))))
+      ),
+      React.createElement(F,{label:t('Assign To','تكليف')},React.createElement('select',{value:techId,onChange:e=>setTechId(e.target.value)},React.createElement('option',{value:''},t('Unassigned','غير محدد')),technicians.map(tc=>React.createElement('option',{key:tc.id,value:tc.id},ar?tc.nameAr:tc.name)))),
+      React.createElement(F,{label:t('Notes','ملاحظات')},React.createElement('textarea',{value:notes,onChange:e=>setNotes(e.target.value),placeholder:t('Update notes…','ملاحظات…')})),
+      React.createElement('button',{className:'btn btn-gold',style:{width:'100%',padding:'11px',marginTop:4},onClick:save},t('Save Changes','حفظ التغييرات'))
+    );
+  }
+
+  function ModalNewClient(){
+    const [name,setName]=useState('');const [sector,setSector]=useState('');
+    const [contact,setContact]=useState('');const [phone,setPhone]=useState('');
+    const [email,setEmail]=useState('');const [color,setColor]=useState('gold');const [emoji,setEmoji]=useState('🏢');
+    const [error,setError]=useState('');
+    function submit(){
+      setError('');
+      if(!name.trim()){setError(t('Enter company name','أدخل اسم الشركة'));return;}
+      if(!email.trim()||!email.includes('@')){setError(t('Enter a valid email — this becomes their login','أدخل بريداً صحيحاً — سيكون هذا بريد تسجيل الدخول'));return;}
+      if(!contact.trim()){setError(t('Enter a contact person name','أدخل اسم المسؤول'));return;}
+      const emailLower=email.trim().toLowerCase();
+      if(users.some(u=>u.email.toLowerCase()===emailLower)){setError(t('This email is already used by another account','هذا البريد مستخدم من قبل حساب آخر'));return;}
+      const ncId='c'+Date.now();
+      const nc={id:ncId,name:name.trim(),nameAr:name.trim(),sector:sector||'General',sectorAr:sector||'عام',contact:contact.trim(),phone:phone||'—',email:email.trim(),color,emoji,address:'',lat:null,lng:null};
+      setClients(prev=>[...prev,nc]);
+      const nu={id:'u'+Date.now(),role:'client',name:contact.trim(),nameAr:contact.trim(),emoji,color,clientId:ncId,techId:null,email:email.trim(),password:null,firstLogin:true};
+      setUsersList(prev=>[...prev,nu]);
+      setModal(null);
+      showToast(t('Client added! Login created for ','تمت الإضافة! تم إنشاء حساب لـ ')+email.trim(),'success');
+    }
+    return React.createElement(Modal,{open:true,onClose:()=>setModal(null),title:t('Add Client','إضافة عميل')},
+      React.createElement('div',{style:{fontSize:'.74rem',color:'var(--text2)',marginBottom:'1rem',padding:'.6rem .85rem',background:'var(--sky-dim)',border:'1px solid rgba(58,180,245,.25)',borderRadius:8}},
+        'ℹ️ ',t('This will also create a login account using the email below. The client sets their own password on first login.','سيؤدي هذا أيضاً إلى إنشاء حساب تسجيل دخول بالبريد أدناه. يقوم العميل بتعيين كلمة المرور عند أول تسجيل دخول.')
+      ),
+      React.createElement(R2,null,
+        React.createElement(F,{label:t('Company Name *','اسم الشركة *')},React.createElement('input',{value:name,onChange:e=>setName(e.target.value),placeholder:'Acme Corp'})),
+        React.createElement(F,{label:t('Sector','القطاع')},React.createElement('input',{value:sector,onChange:e=>setSector(e.target.value),placeholder:t('Healthcare…','رعاية صحية…')}))
+      ),
+      React.createElement(R2,null,
+        React.createElement(F,{label:t('Contact Person *','اسم المسؤول *')},React.createElement('input',{value:contact,onChange:e=>setContact(e.target.value),placeholder:t('Full name','الاسم')})),
+        React.createElement(F,{label:t('Phone','الهاتف')},React.createElement('input',{value:phone,onChange:e=>setPhone(e.target.value),placeholder:'+962…'}))
+      ),
+      React.createElement(F,{label:t('Email * (login email)','البريد * (بريد تسجيل الدخول)')},React.createElement('input',{type:'email',value:email,onChange:e=>setEmail(e.target.value),placeholder:'contact@company.com'})),
+      React.createElement(R2,null,
+        React.createElement(F,{label:t('Color','اللون')},React.createElement('select',{value:color,onChange:e=>setColor(e.target.value)},Object.keys(COLORS).map(k=>React.createElement('option',{key:k,value:k},k)))),
+        React.createElement(F,{label:t('Emoji','الرمز')},React.createElement('select',{value:emoji,onChange:e=>setEmoji(e.target.value)},['🏢','🏥','💻','🏨','🏦','🏭','🏪','🎓'].map(em=>React.createElement('option',{key:em,value:em},em))))
+      ),
+      error&&React.createElement('div',{style:{color:'var(--rose)',fontSize:'.74rem',marginBottom:'.85rem',padding:'.5rem .75rem',background:'var(--rose-dim)',borderRadius:8,border:'1px solid rgba(240,96,128,.3)'}},'⚠️ ',error),
+      React.createElement('button',{className:'btn btn-gold',style:{width:'100%',padding:'11px',marginTop:4},onClick:submit},t('Add Client & Create Login','إضافة العميل وإنشاء حساب'))
+    );
+  }
+
+  function ModalNewTech(){
+    const [name,setName]=useState('');const [spec,setSpec]=useState('electrical');const [phone,setPhone]=useState('');
+    const [email,setEmail]=useState('');const [error,setError]=useState('');
+    function submit(){
+      setError('');
+      if(!name.trim()){setError(t('Enter full name','أدخل الاسم الكامل'));return;}
+      if(!email.trim()||!email.includes('@')){setError(t('Enter a valid email — this becomes their login','أدخل بريداً صحيحاً — سيكون هذا بريد تسجيل الدخول'));return;}
+      const emailLower=email.trim().toLowerCase();
+      if(users.some(u=>u.email.toLowerCase()===emailLower)){setError(t('This email is already used by another account','هذا البريد مستخدم من قبل حساب آخر'));return;}
+      const ntId='t'+Date.now();
+      const nt={id:ntId,name:name.trim(),nameAr:name.trim(),specialty:spec,phone:phone||'—',status:'available',completed:0,rating:4.5};
+      setTechs(prev=>[...prev,nt]);
+      const specEmoji={electrical:'⚡',mechanical:'⚙️',cleaning:'🧹',general:'🏢'}[spec]||'👷';
+      const nu={id:'u'+Date.now(),role:'tech',name:name.trim(),nameAr:name.trim(),emoji:specEmoji,color:'amber',clientId:null,techId:ntId,email:email.trim(),password:null,firstLogin:true};
+      setUsersList(prev=>[...prev,nu]);
+      setModal(null);
+      showToast(t('Technician added! Login created for ','تمت الإضافة! تم إنشاء حساب لـ ')+email.trim(),'success');
+    }
+    return React.createElement(Modal,{open:true,onClose:()=>setModal(null),title:t('Add Technician','إضافة فني')},
+      React.createElement('div',{style:{fontSize:'.74rem',color:'var(--text2)',marginBottom:'1rem',padding:'.6rem .85rem',background:'var(--sky-dim)',border:'1px solid rgba(58,180,245,.25)',borderRadius:8}},
+        'ℹ️ ',t('This will also create a login account using the email below. The technician sets their own password on first login.','سيؤدي هذا أيضاً إلى إنشاء حساب تسجيل دخول بالبريد أدناه. يقوم الفني بتعيين كلمة المرور عند أول تسجيل دخول.')
+      ),
+      React.createElement(R2,null,
+        React.createElement(F,{label:t('Full Name *','الاسم الكامل *')},React.createElement('input',{value:name,onChange:e=>setName(e.target.value),placeholder:t('Name','الاسم')})),
+        React.createElement(F,{label:t('Specialty','التخصص')},React.createElement('select',{value:spec,onChange:e=>setSpec(e.target.value)},Object.entries(SPEC).map(([k,v])=>React.createElement('option',{key:k,value:k},v.icon,' ',ar?v.ar:v.en))))
+      ),
+      React.createElement(F,{label:t('Email * (login email)','البريد * (بريد تسجيل الدخول)')},React.createElement('input',{type:'email',value:email,onChange:e=>setEmail(e.target.value),placeholder:'name@faciliccore.com'})),
+      React.createElement(F,{label:t('Phone','الهاتف')},React.createElement('input',{value:phone,onChange:e=>setPhone(e.target.value),placeholder:'+962…'})),
+      error&&React.createElement('div',{style:{color:'var(--rose)',fontSize:'.74rem',marginBottom:'.85rem',padding:'.5rem .75rem',background:'var(--rose-dim)',borderRadius:8,border:'1px solid rgba(240,96,128,.3)'}},'⚠️ ',error),
+      React.createElement('button',{className:'btn btn-gold',style:{width:'100%',padding:'11px',marginTop:4},onClick:submit},t('Add Technician & Create Login','إضافة الفني وإنشاء حساب'))
+    );
+  }
+
+  const pageMap={dashboard:PageDashboard,requests:PageRequests,services:PageServices,clients:PageClients,technicians:PageTechnicians,reviews:PageReviews,profile:PageProfile};
+  const CurrentPage=pageMap[page]||PageDashboard;
+
+  return React.createElement('div',{className:'app'},
+    React.createElement('div',{className:'sb-overlay'+(sidebarOpen?' open':''),onClick:()=>setSidebarOpen(false)}),
+    sidebar,
+    React.createElement('div',{className:'main'},
+      topbar,
+      React.createElement('div',{className:'content',onClick:()=>notifOpen&&setNotifOpen(false)},
+        React.createElement(CurrentPage,null)
+      ),
+      bottomNav
+    ),
+    modal?.type==='newRequest'&&React.createElement(ModalNewRequest,null),
+    modal?.type==='editRequest'&&React.createElement(ModalEditRequest,null),
+    modal?.type==='newClient'&&React.createElement(ModalNewClient,null),
+    modal?.type==='newTech'&&React.createElement(ModalNewTech,null),
+    modal?.type==='feedback'&&React.createElement(ModalFeedback,null),
+    locationClient&&React.createElement(LocationModal,{
+      client:locationClient,ar,t,
+      onClose:()=>setLocationClient(null),
+      onSave:(loc)=>{setClients(prev=>prev.map(c=>c.id===locationClient.id?{...c,...loc}:c));showToast(t('Location saved ✓','تم حفظ الموقع ✓'),'success');setLocationClient(null);}
+    }),
+    /* Photo lightbox */
+    viewPhoto&&React.createElement('div',{
+      style:{position:'fixed',inset:0,z:400,background:'rgba(0,0,0,.92)',display:'flex',alignItems:'center',justifyContent:'center',cursor:'zoom-out',zIndex:400},
+      onClick:()=>setViewPhoto(null)},
+      React.createElement('img',{src:viewPhoto,style:{maxWidth:'90vw',maxHeight:'88vh',borderRadius:12,boxShadow:'0 8px 40px rgba(0,0,0,.6)'},alt:'feedback photo'})
+    ),
+    React.createElement(Toast,{toast})
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));
+</script>
+</body>
+</html>
